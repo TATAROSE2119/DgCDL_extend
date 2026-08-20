@@ -1,0 +1,945 @@
+  17568                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+
+       Incremental Rank Continual Dictionary Learning
+             for Multimode Process Monitoring
+                 With Continually Emerging
+                     Operational Mode
+      Keke Huang , Weiyi Feng, Zixuan Chen, Dehao Wu , Chunhua Yang , Fellow, IEEE, and Weihua Gui
+
+
+     Abstract—Modern industrial processes typically operate under                  industrial processes typically operate under variable conditions
+  variable conditions due to fluctuations in raw materials and pro-                and traditional online updating monitoring methods struggle to
+  duction loads. Consequently, accurate monitoring across multiple                 adapt to processes where operational modes frequently vary, as
+  operational modes is essential for process optimization. Although                they often suffer from catastrophic forgetting when the model is
+  some global modeling based methods have been proposed, they                      updated to adapt to new modes continually, this article proposes
+  struggle to adapt to the continual emergence of new modes.                       a zero-forgetting continual dictionary learning method for multi-
+  On the other hand, online updating monitoring methods often                      mode process monitoring with continually emerging operational
+  suffer from “catastrophic forgetting”, i.e., they lose the ability               mode. The proposed method can capture the intrinsic features
+  to represent historical modes. To address these challenges, this                 of different modes by low-rank matrices, allowing dictionary to
+  article proposes a multimode process monitoring method based                     retain and adaptively fuse the knowledge of historical and new
+  on Incremental Rank Continual Dictionary Learning (IRCDL).                       modes, so as to realize accurate monitoring of multimode process.
+  The method integrates the incremental learning framework based                   Extensive experiments show that the proposed method has the
+  on low-rank matrix augmentation with the adaptive weight                         state-of-the-art continual learning ability and process monitoring
+  selector, allowing the dictionary to retain the knowledge of                     performance, it can maintain the monitoring performance for
+  both historical and new modes. Specifically, to address the                      historical modes after updating while it is difficult for other
+  issue of information redundancy in overcomplete dictionaries,                    methods. Above all, it is verified as suitable for multimode process
+  an innovative dictionary construction method based on low-                       monitoring.
+  rank matrices weighting is proposed. Using low-rank matrices as
+  the fundamental units for dictionary construction, this method                     Index Terms—Multimode process monitoring, zero-forgetting,
+  accurately captures the intrinsic features of different modes while              low-rank decomposition, dictionary learning.
+  significantly reducing redundant parameters. Then, to handle
+                                                                                                          I. I NTRODUCTION
+  the continual emergence of new modes, an incremental learning
+  framework based on low-rank matrix augmentation is developed.
+  This framework continually adds new low-rank matrices to learn
+  representations of new modes, while keeping the historical low-
+                                                                                   I  N INDUSTRIAL landscape, as production scales expand,
+                                                                                      industrial systems become increasingly complex, and the
+                                                                                   coupling between various subsystems becomes tighter. As a
+  rank matrices intact to maintain “zero-forgetting” of historical                 result, even a minor fault in a single unit can potentially disrupt
+  modes, thereby enabling accurate monitoring of multimode
+  processes. Finally, an adaptive weight selector is designed to                   the entire system, leading to significant economic losses and
+  automatically optimize the weights of low-rank matrices, thereby                 even casualties. Consequently, there is a growing demand for
+  enhancing the representation of different modes and significantly                enhanced stability and safety in industrial processes. Process
+  improving the performance of multimode monitoring. Exten-                        monitoring provides real-time insights into the current status of
+  sive experiments have demonstrated that the proposed method                      industrial operations and alerts operators to address potential
+  achieves state-of-the-art continual learning capabilities (i.e., “zero
+  forgetting”) and exceptional process monitoring performance.                     faults, which plays a crucial role in ensuring the safe and
+                                                                                   stable operation of industrial processes [1], [2], [3], [4].
+     Note to Practitioners—Motivated by the fact that the real                     Currently, process monitoring methods are categorized into
+                                                                                   three types: model-based method, knowledge-based method,
+    Received 4 September 2024; revised 6 January 2025 and 4 May 2025;              and data-driven method. The model-based method establishes
+  accepted 21 June 2025. Date of publication 24 June 2025; date of current
+  version 8 July 2025. This article was recommended for publication by             monitoring models based on the underlying physical prin-
+  Associate Editor R. Jin and Editor K. Liu upon evaluation of the reviewers’      ciples, which is suitable for some industrial processes with
+  comments. This work was supported in part by the National Key Research           complete theoretical basis [5]. The knowledge-based method
+  and Development Program of China under Grant 2022YFB3304900, in part by
+  the National Natural Science Foundation of China under Grant 92467107 and        uses expert knowledge and experience to realize process
+  Grant 62394340, in part by the Scientific Research Innovation Capability         monitoring, and its monitoring effect mainly depends on the
+  Support Project for Young Faculty under Grant ZYGXQNJSKYCXNLZCXM-                accuracy and reliability of knowledge and experience [6].
+  I27, and in part by the Science and Technology Innovation Program of Hunan
+  Province under Grant 2024RC1006. (Corresponding author: Zixuan Chen.)            However, as the complexity of industrial systems increases,
+    The authors are with the School of Automation, Central South                   accurate physical models and knowledge models are hard to
+  University, Changsha 410083, China (e-mail: huangkeke@csu.edu.cn;                obtain, making these two methods difficult to apply.
+  fengweiyi@csu.edu.cn;       chenzixuan@csu.edu.cn;    wudehao@csu.edu.cn;
+  ychh@csu.edu.cn; gwh@csu.edu.cn).                                                   Data-driven methods typically do not rely on first-principles
+    Digital Object Identifier 10.1109/TASE.2025.3582733                            or process knowledge. Due to their flexible modeling
+                1558-3783 © 2025 IEEE. All rights reserved, including rights for text and data mining, and training of artificial intelligence and
+                          similar technologies. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                        See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17569
+
+
+
+  capabilities and accurate monitoring performance, they have                      learn the representations of new modes. Huang et al. [22]
+  become the mainstream approach in process monitoring [7],                        proposed a process monitoring method based on online dictio-
+  [8], [9]. The data-driven methods represented by Multivari-                      nary learning and applied it to aluminum electrolysis process.
+  ate Statistical Process Monitoring (MSPM) show excellent                         Zhang et al. [23] proposed an recursive PCA method for mul-
+  performance in high-dimensional and high-correlation process                     timode non-stationary processes with adaptive cointegration
+  monitoring [10]. Chen and Wang [11] proposed two methods                         analysis to distinguish faults from normal data. However, the
+  to improve kernel canonical analysis method to deal with                         online updating method suffers from the issue of catastrophic
+  key-performance-indicator-related issue in process monitoring.                   forgetting, that is, when the model learns to represent new
+  Lu et al. [12] proposed the sparse canonical variate analysis                    modes, it often loses its ability to represent historical modes.
+  method to realize high dimensional process monitoring prob-                      This leads to a significant decline in monitoring performance
+  lem with collinear process variables or few samples. Dong                        of the updated model for historical modes.
+  and Qin [13] proposed the dynamic principal component                               To address the problem of catastrophic forgetting, many
+  analysis (PCA) method to captures the dynamic variations                         continual learning methods have been proposed recently. Kirk-
+  in data during process monitoring. Zhu et al. [14] proposed                      patrick et al. [24] proposed the elastic weight consolidation
+  the probabilistic independent component analysis method for                      (EWC) method, which reduces the catastrophic forgetting of
+  modeling and monitoring non-Gaussian processes.                                  the model by protecting the important parameters of neural
+     Although the aforementioned methods have achieved some                        network in previous task. Li and Hoiem [25] proposed the
+  success, they often require data to follow a single distribution.                learning without forgetting method, which first applies the idea
+  Actually, due to the variations in raw materials, production                     of knowledge distillation to the field of continual learning. At
+  loads, etc., real industrial processes usually operate under                     the same time, these ideas are also transferred to the field
+  variable modes [15], [16], which brings new challenges to                        of process monitoring, improving many traditional process
+  process monitoring. To solve the problem of multimode pro-                       monitoring methods based on online updating. Zhang et al.
+  cess monitoring, many advanced methods have been proposed,                       [26] proposed the PCA-EWC method, integrating the EWC
+  including the multiple model method and global modeling                          into the process monitoring method based on PCA. Huang et
+  method.                                                                          al. [27] proposed the jointly mode-matching and similarity-
+     The multiple model method establishes a dedicated model                       preserving dictionary learning (JMSDL) method, which
+  for each mode, and the most suitable model is selected for                       ensures the similarity of dictionaries before and after updat-
+  online monitoring by model matching mechanism [17]. For                          ing by regularization, and effectively alleviates catastrophic
+  example, Peng et al. [18] proposed a multiple partial least                      forgetting. Chen et al. [28] proposed the global information-
+  squares method based on Gaussian mixture model (GMM)                             based lifelong dictionary learning method, constraining
+  and realized fault detection for hot strip mill process. The                     changes of the important atoms in dictionary to prevent
+  global modeling method aims to establish a model capable                         forgetting.
+  of representing all modes, which eliminates the multimode                           Although these methods mitigate the negative impact of
+  characteristics of different modes data by searching for com-                    catastrophic forgetting on monitoring performance and have
+  mon characteristics and calculates the global monitoring index                   been effectively applied in multimode process monitoring,
+  for online monitoring. Yu and Qin [19] proposed a multi-                         they typically require sufficient similarity between different
+  mode process monitoring method based on finite GMM and                           modes to ensure that the shared parameter space of the
+  Bayesian inference. Huang et al. [20] proposed structure dic-                    model can adequately represent each mode. However, there are
+  tionary learning method, which divides the representation into                   often substantial differences between modes in practice, and
+  common and mode-specific representation, greatly improv-                         as new modes continually emerge, the interference between
+  ing the monitoring performance of global model method.                           these varying types of knowledge also increases. To address
+  Ning et al. [21] proposed the label consistent dictionary                        these issues, this article proposes a zero-forgetting continual
+  learning (LCDL) method for process monitoring in chemical                        dictionary learning method: Incremental Rank Continual Dic-
+  industry. Although the methods mentioned above have shown                        tionary Learning (IRCDL). The proposed method integrates
+  success in multimode process monitoring, they struggle to                        the incremental learning framework based on low-rank matrix
+  adapt to real industrial processes where operational modes                       augmentation with the adaptive weight selector, enabling the
+  continually emerge. In the case of the multiple-model method,                    dictionary to retain knowledge of different modes, so as to
+  the emergence of new modes results in an increasing number                       realize the effective representation of different modes and
+  of monitoring models, which imposes a substantial burden on                      the accurate monitoring of multimode process. The main
+  storage and model management. On the other hand, the global                      contribution of this article are as follows.
+  model method requires data from all modes to establish a                            1) To address the issue of information redundancy exist-
+  global monitoring model. As the number of modes grows, the                              ing in overcomplete dictionary, a more efficient and
+  training data size also expands, leading to longer retraining                           lightweight dictionary construction method based on
+  times and additional storage requirements for historical data.                          low-rank matrices weighting is proposed. This approach
+  The online updating method eliminates the need to manage                                uses low-rank matrices to accurately capture the intrinsic
+  and deploy multiple models or store historical data. Instead, it                        features of different modes, thereby reducing redundant
+  trains an initial model using historical data and then adaptively                       parameters and significantly enhancing model updating
+  updates it for new modes. This allows the model to continually                          efficiency.
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  17570                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+     2) An incremental learning framework based on low-                            this article proposes a novel Incremental Rank Continual Dic-
+        rank matrix augmentation is proposed, which trains a                       tionary Learning (IRCDL) method. This section will provide a
+        dedicated low-rank matrix for each new mode and incre-                     detailed explanation of the problem formulation and the overall
+        mentally integrates it with previously frozen historical                   framework of IRCDL.
+        low-rank matrices to adapt to the dynamic variations                       A. Problem Formulation
+        of industrial process. Notably, this approach mitigates
+        interference between different knowledge and realizes                         Consider a multimode process operating sequentially as
+                                                                                   [Mode1 , · · · , Moden , · · ·], where each mode has distinct distri-
+        zero-forgetting of historical modes.
+                                                                                   butions. The sequentially collected multimode data is denoted
+     3) An adaptive weight selector is proposed to automatically
+        optimize the weights of low-rank matrices, facilitat-                      as X = [X1 , · · · , Xn , · · ·], with Xn = {xin }i=1  Nn
+                                                                                                                                              representing
+        ing adaptive knowledge fusion and enhancing their                          the dataset for mode n, containing Nn samples, where each
+        representation capability. Furthermore, precise mode-                      sample xin ∈ Rm . Each mode follows a specific distribution
+        identification is achieved by evaluating the contribution                  [P1 , · · · , Pn , · · · ], and modes deviating from these distributions
+                                                                                   are considered “out-of-control” (OOC) modes, indicating sys-
+        of each low-rank matrix, significantly improving process
+        monitoring performance.                                                    tem malfunctions. The task of online monitoring is to detect
+                                                                                   whether the online data is normal or faulty. In order to enhance
+     The remainder of this article is structured as follows. The                   the clarity of the proposed method, we formalize the following
+  dictionary learning principle is presented in Section II. The                    assumptions about the transition process of different modes
+  multimode process monitoring method based on IRCDL is                            and model adaptation.
+  presented in detail in Section III. In Section IV, extensive                        Assumption 1: Data distribution shifts during mode transi-
+  experiments are performed to verify the superiority of the                       tions, where the underlying reason is the parametric variations
+  proposed method in continual learning and process monitoring.                    directly between the historical mode and new mode.
+  Finally, the conclusion is given in Section V.                                      Assumption 2: The steady-state duration time satisfies T s ≥
+                                                                                   τmin , where τmin denotes the minimum data acquisition window
+                             II. P RELIMINARY                                      required for new mode model adaptation.
+    Dictionary learning [29] is to learn a dictionary D =                             Generally, the assumptions are reasonable. Taking a
+  [d1 , . . ., dK ] ∈ Rm×K to represent data X ∈ Rm×N , and each                   dynamic system as an example: During t = [T 1 , T 2 ], the
+  column di ∈ Rm is called an atom. Mathematically, the                            system model is y(k + 1) = f (Y(k), U(k); θ1 ) with data X1 ,
+  optimization problem of dictionary learning is as follows:                       where Y(k) = [y(k), y(k − 1), · · · , y(k − ly )] and U(k) =
+                                                                                   [u(k), u(k − 1), · · · , u(k − lu )]. During t = [T 2 + 1, T 3 ], the
+        hD, Wi = arg min kX − DWk2F
+                           ˚
+                                            s.t. ∀i, kwi k0 ≤ T (1)                system model becomes y(k + 1) = f (Y(k), U(k); θ2 ) with data
+                      D,W
+                                                                                   X2 . Due to the change in underlying model parameters, the
+  where kX − DWk2F denotes the reconstruction error and k·kF                       process monitoring model learned from mode 1 data X1 cannot
+  denotes the Frobenius norm of the matrix. k·k0 denotes the                       be directly applied to monitoring mode 2. This paper focuses
+  L0 norm of the vector, which counts the number of non-                           on scenarios where system parameters transition directly from
+  zero values in the vector. W ∈ RK×N denotes the sparsity                         θ1 to θ2 , which is a common occurrence in real industrial
+  coding matrix. The given sparsity T is used to constrain the                     processes. For example, different production specifications
+  dictionary to use no more than T atoms to reconstruct the data.                  and processes require distinct parameters, leading to direct
+  Generally, it is common to replace the L0 norm with L1 norm                      parameter adjustments.
+  approximately, thereby transforming (1) to an unconstrained                         The initial model D1 is trained on X1 to monitor Mode1 , and
+  optimization problem as follows:                                                 updated to D2 for monitoring Mode1,2 using X2 . Similarly,
+                                                                                   Dn−1 is updated to Dn with Xn . In this way, the sequence
+            hD, Wi = arg min kX − DWk2F + λ kWk1
+                              ˚
+                                                              (2)
+                             D,W                                                   of models [D1 , D2 , . . ., Dn , . . .] is trained offline using data
+                                                                                   [X1 , X2 , . . ., Xn , . . .], where Dn monitors Mode1∼n . Traditional
+  There are two optimization variables D and W in (2), which
+                                                                                   online update methods face catastrophic forgetting: when the
+  can be solved by alternating iteration method. Fix D and
+                                                                                   model is updated to handle new modes, it loses the ability
+  use the orthogonal matching pursuit (OMP) [30] method to
+                                                                                   to effectively monitor earlier modes, as shown in Fig. 1.
+  solve the current optimal W, then fix W and use KSVD
+                                                                                   To mitigate forgetting, regularization-based methods protect
+  [31] method to solve the current optimal D. The optimal
+                                                                                   key parameters, but they cannot entirely eliminate the inter-
+  values of two variables can be obtained when a sufficient
+                                                                                   ference between new and old knowledge. Another approach
+  number of iterations are reached or the convergence condition
+                                                                                   is to dedicate separate dictionaries for each mode, though
+  is met. As a powerful machine learning method, dictio-
+                                                                                   this increases redundancy and storage requirements. To solve
+  nary learning exhibits a strong ability to represent unimode
+                                                                                   these issues, the IRCDL method is proposed to eliminate
+  data, making it has a wide range of applications in process
+                                                                                   interference between knowledge and achieve zero-forgetting
+  monitoring.
+                                                                                   using a low-rank matrix with low storage cost for each mode.
+
+                            III. M ETHODOLOGY                                      B. Overall Framework of IRCDL
+    To mitigate catastrophic forgetting in online updating meth-                     The IRCDL-based multimode process monitoring frame-
+  ods and achieve accurate monitoring of multimode processes,                      work, as shown in Fig. 2, consists of two main stages:
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17571
+
+
+
+                                                                                   Un+1 × S n+1 × Vn+1 , where the weight S n+1 can be calculated
+                                                                                   by weight selector. On the other hand, as Un , Vn are frozen
+                                                                                   during update process, IRCDL enables the model to learn the
+                                                                                   representation of new mode with zero-forgetting. Un+1 , Vn+1
+                                                                                   can be used to construct the historical dictionary Dn according
+                                                                                   to the following formula:
+
+                                                                                             Dn = Un+1 × S n+1
+                                                                                                           0
+                                                                                                               × Vn+1
+                                                                                                 = [Un , ∆Un+1 ] × diag(S n , 0) × [VnT , Vn+1
+                                                                                                                                           T
+                                                                                                                                               ]T
+                                                                                                 = U n × S n × Vn                                            (4)
+  Fig. 1. The “catastrophic forgetting” phenomenon when updating dictionary        once the dictionary Dn is constructed, it can be used to
+  to learn new modes. Mode4 is the latest mode, and the reconstruction errors      monitor Moden . By freezing the historical low-rank matrices,
+  of historical modes (Mode1 ∼ 3) is much larger than that of Mode4.
+                                                                                   IRCDL retain the information of the historical modes, ensuring
+  offline modeling and online monitoring. In the offline modeling                  that the updated low-rank matrix can also reconstruct the
+  stage, low-rank matrices U1 , V1 are initially constructed using                 historical modes, thus realizing the continual learning with
+  data from Mode1 . As new modes emerge, the model is                              zero-forgetting.
+  updated by incorporating the new low-rank matrix trained by                         Notably, low rank decomposition significantly reduces the
+  new data, while preserving the historical matrices to ensure                     storage cost of dictionaries as the storage cost of ∆Ui , ∆Vi is
+  “zero-forgetting.” Additionally, a component control limit is                    quite lower than Di as they are low-rank matrix with fewer
+  computed and stored for each mode. In the online monitoring                      parameters. But if the dictionary is replaced with the low-
+  stage, the offline model is employed to monitor successive data                  rank matrix directly Dn = ∆Un × ∆VnT , as the information
+  streams. The weight selector assigns appropriate weights to the                  contained in a low-rank matrix is limited, the representation
+  low-rank matrices, forming a dictionary for data reconstruc-                     ability of the dictionary will seriously decrease. Therefore,
+  tion. This dictionary is then used to calculate reconstruction                   the dictionary need to be constructed not only with the
+  errors, identify the current mode, and derive a monitoring                       dedicated low-rank matrix but also with the historical infor-
+  statistic for fault detection. This framework enables continual                  mation. As shown in (3), the dictionary Dn is   constructed with  T
+  and efficient monitoring with minimal interference across                        all the low-rank matrices [∆U1 , · · · , ∆Un ], ∆V1T , · · · , ∆VnT ,
+  modes, ensuring consistent model performance throughout                          and optimize the weights adaptively through the weight
+  operation.                                                                       selector S n , which improves the representation ability sig-
+                                                                                   nificantly by making full use of historical information. In
+  C. Offline Modeling                                                              summary, the proposed method effectively reduces the redun-
+    To address the problem, this article proposes a dictionary                     dant information of overcomplete dictionaries and has better
+  construction method based on low-rank matrices weighting,                        scalability.
+  which represents the dictionary as follows:                                         The learning process illustration of IRCDL is shown in
+                                               2
+                                                 ∆S 1
+                                                           3                       Fig. 3. For ease of illustration without loss of generality,
+                                                      ..                           assuming that three modes Mode1 ∼ Mode3 are the historical
+       Dn = Un S n Vn = [∆U1 , · · · , ∆Un ] × 4         .
+                                               6           7
+                                                           5                       modes, and Mode4 is the new mode. First, a low-rank matrix is
+                                                                  ∆S n             trained from each historical mode, corresponding to the blue,
+                   ∆V1                                                             purple and yellow parts in the figure respectively. Then, in
+                  2    3
+
+               × 4 ... 5
+                                                                                   order to learn the representation of new mode, the green low-
+                                                                            (3)
+                 6     7
+                                                                                   rank matrix in the figure is trained from Mode4. Finally, we
+                      ∆Vn                                                          can construct the dictionary D4 for representing Mode4 with
+  where Dn denotes the dictionary for representing Moden . Un =                    all low-rank matrices according to (3), and use weight selector
+  [∆U1 , · · · , ∆Un ] ∈ Rn×(m×ki ) and Vn = [∆V1T , · · · , ∆VnT ]T ∈             to optimize the weights adaptively. Since the historical low-
+  R(ki ×K)×n denote the low-rank matrix, and they each contain                     rank matrices are frozen, IRCDL realizes zero-forgetting of
+  n sub-matrices. The sub-matrix ∆Ui ∈ Rm×ki and ∆Vi ∈ Rki ×K                      the historical modes. For example, if the dictionary D3 for
+  represent the low-rank matrix trained from Modei , and ki                        representing Mode3 needs to be constructed, we just use the
+  denotes the rank of the low-rank matrix, which is a hyper-                       weight selector to assign weights to the first three sets of
+                                                                                                                                                       T
+  parameter selected for Modei . S n = diag(∆S 1 , · · · , ∆S n ) ∈                low-rank matrices [∆U1 , ∆U2 , ∆U3 ] and ∆V1T , ∆V2T , ∆V3T .
+  Rn×(ki ×ki ) denotes the weight selector containing n sub-                       The dictionary D3 can be easily constructed according
+  matrices, and each sub-matrix ∆S i ∈ Rki ×ki is a diagonal                       to (3).
+  matrix, which is the weight assigned to the low-rank matrix                         Consequently, the offline modeling process of IRCDL
+  ∆Ui , ∆Vi .                                                                      is divided into two parts: the initialization of the low-
+     On the one hand, the low-rank matrix can be updated                           rank matrix and the incremental updating of the low-rank
+  to Un+1 = [Un , ∆Un+1 ], Vn+1 = [VnT , ∆Vn+1T
+                                                  ]T to learn the                  matrix.
+  representation of Moden+1 , the dictionary Dn+1 for repre-                          1) Initialization of Low-Rank Matrix: Based on (2) and (3),
+  senting Moden+1 can be constructed as follows: Dn+1 =                            the optimization problem of low-rank matrix initialization can
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  17572                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+
+  Fig. 2. Overall framework of multimode process monitoring method based on IRCDL.
+
+
+                                                                                   where k denotes the rank of the low-rank matrix, which is
+                                                                                   an important hyperparameter needs to be selected manually.
+                                                                                   For the initial rank, it is recommended to select a suitably
+                                                                                   large k to ensure the accuracy of the initial model and avoid
+                                                                                   the influence of historical knowledge on subsequent learning;
+                                                                                   For the incremental rank, a small k can be selected when
+                                                                                   the memory is scarce. In our study, the numerical simulation
+                                                                                   verifies that the model with an incremental rank of k = 1 can
+                                                                                   also have good performance.
+                                                                                      We perform SVD decomposition on D1 and select the first
+                                                                                   k maximum singular     values to        update S 1 . The singular vectors
+                                                                                                                           T
+                                                                                   [u1 , · · · , uk ] and vT1 , · · · , vTk are used to update the low-rank
+  Fig. 3. The learning process illustration of IRCDL. Mode1∼Mode3 represents       matrix U1 and V1 , respectively. The detailed algorithm steps
+  historical modes, and Mode4 represents new mode.
+                                                                                   are summarized in Algorithm 1.
+  be expressed as follows:
+                                                                                   Algorithm 1 Initialization of Low-Rank Matrix
+    hU1 , S 1 , V1 , Wi = arg min kX1 − U1 S 1 V1 Wk2F + λ kWk1
+                                 ˚
+                                                                                   Input: Initial mode training set X1 , sparsity T, initial rank k,
+                           U1 ,S 1 ,V1 ,W
+                                                              (5)                      random initial dictionary D1 .
+  where X1 denotes the initial mode training set. S 1 denotes the                      Step1: Solve for the optimal D1 in (6):
+  weight of low-rank matrix. The equivalent formula of (5) is                          while i < iteration do
+  as follows:                                                                             1) Fix D1 , use OMP to solve the current optimal W.
+                                                                                          2) Fix W, use KSVD to solve the current optimal D1 .
+           hD1 , Wi = arg min kX1 − D1 Wk2F + λ kWk1
+                             ˚
+                                                              (6)                      end while
+                             D1 ,W
+                                                                                       Step2: Solve for the optimal U1 , S 1 , V1 in (7):
+  which can be solved by alternating iteration method. Firstly,                           1) Perform SVD decomposition on D1 .
+  fix D1 and use OMP method to solve the current optimal W.                               2) Update S 1 with the first k maximum singular
+  Secondly, fix W and use KSVD method to solve the current                                  values.
+  optimal D1 . The initial dictionary D1 can be obtained when a                           3) Update U1 , V1 with the singular vectors.
+  sufficient number of iterations is reached or the convergence                    Output: Initial low-rank matrix U1 , V1 .
+  condition is met. The optimization problem to obtain the initial
+  low-rank matrix is as follows:                                                      2) Incremental Update of Low-Rank Matrix: The optimiza-
+                   min kD1 − U1 S 1 V1 k2F ,
+                        ˚                                                          tion problem of low-rank matrix update is as follows:
+                                                                                          n                                              o
+                   s.t. rank (U1 ) = rank (V1 ) = k                                                                          2
+                                                                                      min Xn − Uo S o0 Vo + ∆Un ∆S n ∆Vn W F + λ kWk1
+                                                                                                                        
+                                                              (7)                                                                          (8)
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17573
+
+
+  Algorithm 2 Incremental Update of Low-Rank Matrix                                maintaining zero-forgetting of historical modes. In particular,
+  Input: Mode n training set Xn , sparsity T, incremental rank k,                  the redundant parameters of the dictionary are significantly
+      historical low-rank matrix Uo , Vo .                                         reduced by low-rank decomposition. When learning the repre-
+      Step1: Solve for the optimal Dn in (9):                                      sentation of a new mode, only the incremental low-rank matrix
+      while i < iteration do                                                       with fewer parameters needs to be optimized, which improves
+         1) Fix Dn , use OMP to solve the current optimal W.                       the efficiency of model optimization significantly.
+         2) Fix W, use KSVD to solve the current optimal Dn .
+      end while                                                                    D. Online Monitoring
+      Step2: Solve for the optimal ∆Un , ∆S n , ∆Vn in (10):
+                                                                                      1) Adaptive Weight Selector: Traditional online updating
+         1) Perform SVD decomposition on Dn .
+                                                                                   methods aim to find the intersection of two parameter spaces
+         2) Update ∆S n with the first maximum k singular
+                                                                                   that are optimal on new and old tasks respectively, ensur-
+            values.
+                                                                                   ing that the model can represent both new and old modes
+         3) Update ∆Un , ∆Vn with the singular vectors.
+                                                                                   simultaneously. However, this approach not only requires
+      Step3: Use weight selector(to solve S o0 in (11).
+                                                                                   sufficient similarity between different modes but also sacrifices
+                                   Un = [Uo , ∆Un ]
+  Output: New low-rank matrix                      T                              the representation performance for each individual mode. In
+                                   Vn = VoT , ∆VnT
+                                           
+                                                                                   contrast, IRCDL cleverly assigns dedicated parameter spaces
+                                                                                   to each mode, avoiding interference between knowledge while
+                                                                                   eliminating the dependence on the similarity between different
+  where Xn denotes the mode n training set. ∆Un , ∆Vn denote                       modes. On this basis, an adaptive weight selector is designed
+  the incremental low-rank matrix training for mode n. Uo , Vo                     to automatically optimize the weights of the low-rank matrices
+  denote the historical low-rank matrix. ∆S n and S o0 denote                      to represent different modes, achieving adaptive fusion of
+  the weights assigned to incremental and historical low-rank                      knowledge. This adaptive fusion utilizes the knowledge from
+  matrices, respectively. The equivalent formula of (8) is as                      all parameter spaces to construct a comprehensive dictionary,
+  follows:                                                                         greatly enhancing the model’s representation capability and
+                                                                                   effectively addressing the degradation of representation perfor-
+           hDn , Wi = arg min kXn − Dn Wk2F + λ kWk1
+                             ˚
+                                                           (9)                     mance caused by insufficient information of low-rank matrix.
+                             Dn ,W
+                                                                                      The weight selector is required to solve the following
+  which can be solved by alternating iteration method. Firstly,                    optimization problem:
+  fix Dn and use OMP method to solve the current optimal
+                                                                                   hS , wi i = arg min kxi − (US V) wi k2F + kwi k1 for i = 1, · · · , n
+                                                                                                      ˚
+  W. Secondly, fix W and use KSVD method to solve the                                             S ,wi
+  current optimal Dn . The dictionary Dn can be obtained when                                                                                  (12)
+  a sufficient number of iterations is reached or the convergence                  where S denotes the weight selector which is a diagonal
+  condition is met. The optimization problem to obtain the                         matrix. wi denotes the sparse code vector. xi denotes the
+  incremental low-rank matrix is as follows:                                       monitoring data. There are two optimization variables in (12)
+                 n                                  2o                            which can be solved by the alternating iteration method.
+             min Dn − Uo S o0 Vo + ∆Un ∆S n ∆Vn F ,
+                                                                                   Firstly, fix wi when optimizing S. Then, fix S and use OMP
+              s.t. rank (∆Un ) = rank (∆Vn ) = k                          (10)     method to solve the current optimal wi . The optimal weights
+                             n
+                                               2
+                                                 o                                 S can be obtained after alternating iteration optimization.
+               S o = arg min DR − Uo S o0 Vo F
+              ˝ 0˛
+                                                                          (11)
+                          S o0                                                       The optimization of S is described as follows. Convert the
+                                                                                   F-norm in (12) to the trace form:
+  where DR = Dn − ∆Un ∆S n ∆Vn denotes the remaining part of
+  the dictionary except for the incremental part. To capture the                                 kxi − (US V) wi k2F
+                                                                                                                                            
+  key information of Dn , we perform SVD decomposition on                                               −xi wTi V T S T U T − (US V) wi xiT
+                                                                                                 = tr                                                       (13)
+  Dn and select the first k maximum singular values to update                                           +(US V)wi wTi (V T S T U T ) + xi xiT
+  ∆S n . The singular vectors are used to update the incremental
+                                                                                   The partial derivative of equation (13) is as follows:
+  low-rank matrix ∆Un , ∆Vn . To compensate for the loss of
+  information DR , we use weight selector to solve the optimal                                            Vwi wTi V T S U T U = Vwi xiT U                   (14)
+  weights assigned to historical low-rank matrix S o0 in (11).
+                                                                                   Let Vwi = A, Vwi xiT U = C, rewrite (14) as follows:
+  The principle of the weight selector can be found in online
+  monitoring stage. The detailed algorithm steps are summarized                                              AAT × S × U T U = C                            (15)
+  in Algorithm 2.
+                                                                                   Perform orthogonal diagonal decomposition on matrices AAT
+     The dedicated low-rank matrix accurately captures the
+                                                                                   and U T U:
+  intrinsic feature of each mode, which means freezing the low-
+                                                                                                  min U1 Σ1 U1T S U T U −C F
+                                                                                                                        
+  rank matrix is equivalent to retaining the key representation
+  information of different modes. New low-rank matrix is trained                                    ⇒ min kΣ1 M1 − M2 kF
+  to learn the representation of new mode and integrated with
+  the previously frozen historical low-rank matrices, enabling                                      ⇒ S U T U = U 1 M1 = D
+                                                                                                    ⇒ min S V2 Σ2 V2T − D F
+                                                                                                                       
+  the dictionary can learn the representation of new mode while
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  17574                                                                        IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+                   ⇒ min kM1 Σ2 − M2 kF
+                   ⇒ S V 2 = M1                                                (16)
+  where both of AAT and U T U are real symmetric matrix, so
+  U1T = U1−1 , V2T = V2−1 . Since S is a diagonal matrix, rewrite
+  the equation S V2 = M1 as follows:
+                si · [vi1 , vi2 , · · · , vin ] = [mi1 , mi2 , · · · , min ]   (17)
+  (17) can be solved by linear fitting method. The diagonal
+  elements si can be obtained by linear fitting of the data in
+  row i of v and m. Notably, if the dictionary has not learned
+  the representation of the data’s mode, or the data is faulty,
+  there will be a large deviation in the fitting results, and then                    Fig. 4. Reconstruction errors of mode3 data calculated by dictionaries for
+                                                                                      representing different modes.
+  the constructed dictionary will produce a large reconstruction
+  error of the data.
+                                                                                      contribution to the representation of the data. Therefore, it
+     The weight selector achieves adaptive fusion of dedicated
+                                                                                      can be concluded that the data belongs to mode3. At the same
+  parameter spaces. Based on this, this article achieves accurate
+                                                                                      time, the reconstruction error R3 can continue to serve as the
+  mode-identification by measuring the representation contribu-
+                                                                                      basis for fault detection in next step.
+  tion of each parameter space. Firstly, when monitoring data x
+                                                                                         Additionally, it can be seen that the value between R2 and
+  arrives, the dictionary is constructed using the weight selector
+                                                                                      R3 are significantly different, which indicates that Th can be
+  according to (3):
+                                                                                      selected within a large range. As the maximum value Rtr of
+                             i
+                             X                                                        all the component control limits [Rtr1 , · · · , Rtrn , · · · ] is larger
+          Di = Ui S i Vi =          ∆U j ∆S j ∆V j , for i = 1, · · · , n      (18)   than the reconstruction error of most data of different modes,
+                              j=1                                                     therefore, it is recommended to selected a value slightly
+  where n denotes the total number of modes that the model                            larger than Rtr as the threshold Th, thus the accurate mode-
+  has already learned. Di denotes the dictionary for representing                     identification can be ensured. The component control limit
+  mode i, which uses only the information of the first i low-                         is used for fault detection, and the calculation of it will be
+  rank matrices. The weight selector S i also assigns weights                         introduced in detail in the next part.
+  only to the first i low-rank matrices. Secondly, the reconstruc-                       2) Fault Detection: Control limit typically require the
+  tion errors of x calculated by using each dictionary are as                         reconstruction errors of all training samples to calculate. In
+  follows:                                                                            real industrial processes where historical data is not available,
+                                                                                      control limit can only be updated using the training samples
+               Ri = kx − Di wk22 , x ∈ X t , for i = 1, · · · , n              (19)   from the current mode to adapt to the fault detection of
+  If the mode of monitoring data is t. Since the dictionaries                         present mode. However, if the model suffers catastrophic
+  D j , f or j < t have not learned the representation of                             forgetting, the reconstruction errors of historical modes data
+  mode t, the reconstruction errors will be very large. How-                          will far exceed the updated control limit, leading to a high
+  ever, when the data is reconstructed by dictionary Dt , the                         false alarm rate and severely impacting process monitoring
+  reconstruction error will significantly reduce compared with                        performance. In this article, a component control limit is
+  all previous reconstruction errors. Based on this, the mode of                      assigned to each mode, which can be calculated by using
+  the data can be identified when the reconstruction error reduces                    only the reconstruction errors of the training samples from
+  significantly.                                                                      the current mode. Compared to a single overall control limit,
+     Finally, mode can be identified by comparing the reconstruc-                     the component control limit has stronger specificity for fault
+  tion error with a custom threshold Th. When the reconstruction                      detection in specific mode. Based on the precise mode-
+  error is lower than the threshold for the first time, the mode                      identification, IRCDL utilizes component control limits for
+  of the data is determined, and the reconstruction error id is                       fault detection in different modes, significantly improving the
+  the mode of the data, that is:                                                      process monitoring performance.
+                                                                                         Taking the calculation of the component control limit of
+                  t = i, when Ri ≤ T h for the first time                      (20)   mode t as an example, firstly, for each sample in the training
+                                                                                      dataset of mode t, the weight selector is used to assign weights
+     For example, the reconstruction errors of mode3 data                             to the low-rank matrices according to (12) and construct
+  calculated by constructed dictionaries are shown in Fig. 4.                         dictionaries for representing mode t data:
+  Since the dictionary D1 and D2 are constructed without the
+  representation information of mode3, R1 , R2 far exceed the                                            Dti = Ut S it Vt , for i = 1, · · · , M            (21)
+  threshold. However, the dictionary D3 and D4 are constructed                        where the M denotes the total number of training samples.
+  with the representation information ∆U3 , ∆V3 of mode3, so                          Then, use dictionaries to reconstruct each sample and calculate
+  R3 , R4 are smaller than the threshold. Due to the significant                      the reconstruction errors:
+  decrease in R3 compared to R2 , and it falls below the threshold
+                                                                                                                     2
+  for the first time, indicating that ∆U3 , ∆V3 have the highest                            Rti = xit − Dti × wti 2 , for xit ∈ X t is mode tdata           (22)
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17575
+
+
+
+  Finally, use Kernel Density Estimation (KDE) method to                           [32] are introduced, whose intermediate variables can be
+  calculate the component control limit:                                           expressed as follows:
+                                  M     ˇ       ˇ!
+                                        ˇR − Rt ˇ                                                                         TPt, j + TNt, j
+                             1 X                                                                                          at, j =                           (29)
+                  ft (R) =           K        i
+                                                    (23)                                                                        Test
+                            Mh             h                                                                                     j
+                                 i=1
+                                                                                                       ft, j = max ai, j − at, j , ∀ j < t                  (30)
+                                      α
+                  Z Rtrt                                                                                      i∈[1,t−1]
+                         ft (R) dR =                (24)
+                    −∞                2                                            where t means that the index is calculated using the t-th model
+  where h denotes bandwidth that can be automatically selected.                    Dt and j denotes Mode j . Test j is the total number of Mode j
+   f (R) and K (x) denote density function and Gaussian kernel                     monitoring data, and TP, TN represent the number of correctly
+  function, respectively. The component control limit Rtrt of                      detected normal samples and faulty samples respectively. at, j
+  mode t can be calculated according to (24) as the appropriate                    denotes the monitoring accuracy of Mode j data monitored
+  confidence level α is given. Every time the low-rank matrix is                   by Dt . ft, j denotes the forgetting measure that reflects the
+  updated, the component control limit of new mode needs to be                     maximum difference in monitoring performance between Dt
+  calculated, and there is no need to recalculate the component                    and historical models. Once the above variables are calculated,
+  control limits of historical modes.                                              the average monitoring accuracy and the average forgetting
+      The fault detection can be performed after calculating the                   rate can be expressed as follows:
+  component control limits. Firstly, construct the dictionaries by                                                           n
+                                                                                                                   1X
+  using weight selector according to (3). Secondly, reconstruct                                               At =        at, j                             (31)
+                                                                                                                   n
+  the monitoring data and calculate the reconstruction error of it,                                                ˇ
+                                                                                                                      j=1
+                                                                                                                                       ˇ
+  the mode of the monitoring data can be identified according to                                                   ˇ
+                                                                                                                   ˇ 1 X   t−1         ˇ
+                                                                                                              Ft = ˇ
+                                                                                                                                       ˇ
+  (20). Finally, we can determine whether the data is faulty by                                                    ˇ            ft, j ˇˇ                    (32)
+  comparing the reconstruction error and the component control                                                     ˇt − 1           j=1ˇ
+  limit. It is tedious to draw the monitor charts as each mode
+                                                                                   where At denotes the average monitoring accuracy of all modes
+  has a different control limit. Therefore, the overall statistic
+                                                                                   data monitored by the t-th model, and it is also used as a com-
+  normalized reconstruction error is defined for fault detection
+                                                                                   prehensive index to evaluate process monitoring performance.
+  as follows:
+                                     Rt                                            Ft denotes the average forgetting rate that represents the
+                             nRE =                            (25)                 average forgetting measure of the t-th model, which directly
+                                   Rtrt
+                                                                                   reflects the forgetting degree of the model. The closer the
+  where t denotes the monitoring data is identified as Modet .                     average forgetting rate is to 0, the lower the forgetting degree
+  Only the monitoring statistic is less than 1, we consider the                    of the model.
+  monitoring data is normal.                                                          In this article, advanced multimode process monitoring
+                                                                                   methods are selected for comparison, including traditional dic-
+                    IV. I LLUSTRATIVE E XAMPLES                                    tionary learning (DL), LCDL [21], [33] and JMSDL [27]. DL
+     In this section, numerical simulation and real roasting                       performs the KSVD algorithm to update the dictionary without
+  process experiments are performed to illustrate the superiority                  any methods for prevent catastrophic forgetting. LCDL is
+  of the proposed method. To evaluate the process monitoring                       a global modeling method, which performs label consistent
+  performance, two indexes, fault detection rate (FDR) and false                   KSVD (LC-KSVD) algorithm for dictionary learning. LCDL
+  alarm rate (FAR) [27], are introduced:                                           needs to use extra space to store historical data and reuse it
+                                                                                   to retrain the dictionary when the model needs to be updated.
+                                 FP                                                JMSDL is a novel proposed online updating method, which
+                 FAR =                       × 100%          (26)
+                        Number of Testdata                                         ensures the similarity of dictionary before and after updating
+                                 TN                                                by regularization, effectively alleviating the catastrophic for-
+               FDR =                         × 100%          (27)
+                        Number of Testdata                                         getting of dictionary. To ensure the statistical reliability of the
+  where FP and TN are the number of normal samples which                           results, 5 independent repeated experiments were conducted
+  are detected as fault and faulty samples that are detected as                    under identical conditions, and the mean of all the results was
+  fault, respectively. The higher FDR and lower FAR indicate                       calculated as the final results for comparison.
+  better process monitoring performance.
+     In addition, to evaluate the mode-identification performance                  A. Numerical Simulation Case
+  of IRCDL, the accuracy of mode-identification is defined as
+  follows:                                                                            To demonstrate the superiority of IRCDL in multimode
+                                                                                   process monitoring, the numerical simulation experiment ver-
+                                 T
+                Acc =                       × 100%           (28)                  ifies the method from three aspects: process monitoring
+                        Number of Testdata                                         performance, zero-forgetting feature and lightweight dictio-
+  where T denotes the number of the data whose mode is                             nary learning architecture.
+  identified correctly.                                                               1) Process Monitoring Experiment: To verify the superior-
+     To evaluate continual learning ability, two indexes: the                      ity of IRCDL in multimode process monitoring performance,
+  average monitoring accuracy and the average forgetting rate                      the process containing four modes is monitored by IRCDL,
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  17576                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+                                TABLE I
+                   PARAMETERS S ETTING OF F OUR M ODES
+
+
+
+
+  DL, LCDL, JMSDL, and the monitoring performance of
+                                                                                   Fig. 5. Mode identification result of normal test data based on IRCDL. The
+  them is compared. The evaluation indexes include FDR, FAR                        sequence of the modes is 1, 2, 3 and 4. (Acc: 100%).
+  and average monitoring accuracy. The experiment is mainly
+  divided into four steps: data generation, offline modeling,
+  mode-identification and online monitoring. The detailed exper-                     (3) Mode identification: The mode of monitoring data needs
+  imental steps are as follows:                                                           to be identified before the process monitoring based
+                                                                                          on IRCDL. To verify the mode-identification perfor-
+    (1) Data generation: the data of numerical simulation are
+                                                                                          mance of IRCDL, we record the mode-identification
+        generated as follows [34]:
+             2 3 2                        3                                               results of the normal samples on process monitoring,
+               y1        0.55 0.82 0.94                                                   and evaluate the performance by the accuracy of mode-
+             6 y2 7 6 0.23 0.45 0.62 7                                                    identification. The monitoring data consists of 2000
+             6 7 6                        7
+             6 y3 7 6 −0.61 0.62 0.41 7 2 3                                               normal samples in the test data of four modes arranged
+             6 y4 7 6 0.49 0.79 0.89 7 s1
+             6 7 6                        7
+             6 7=6                                                                        in the order of mode 1, 2, 3 and 4. We use low-rank
+             6 y5 7 6 0.89 −0.92 0.06 7 s2 + e              (33)
+                                          74 5
+             6 7 6                        7 s3                                            matrix U4 , V4 to identify the mode of data. The result
+             6 y6 7 6 0.76 0.74 0.35 7                                                    of mode-identification is shown in Fig. 5. It can be seen
+             6 7 6                        7
+             4 y7 5 4 0.46 0.28 0.81 5                                                    that the accuracy of mode-identification reached 100%.
+               y8        −0.02 0.41 0.01                                             (4) (4) Online monitoring: in this stage, we use D4 of DL,
+        where the feature number of each sample is 8. s1 and s3                           JMSDL, LCDL, and U4 , V4 of IRCDL to monitor the
+        follow a normal distribution and s2 follows a uniform                             test data. The monitoring data consists of the test data
+        distribution. Data for different modes can be generated                           of four modes in the order of mode 1, 2, 3 and 4.
+        by setting different [s1 , s2 , s3 ]T . The experiment intends                The monitoring results and average monitoring accuracy of
+        to generate four modes, and the parameters of each mode                    the four methods are shown in Fig. 6. It can be seen that
+        are shown in Table I. We generate 1000 training samples                    although DL has a good effect on fault detection, it has a
+        and test samples for each mode. The first 500 samples of                   very high FAR for historical data due to serious catastrophic
+        the test data in each mode are normal, and the last 500                    forgetting, which severely affects the average monitoring accu-
+        samples are faulty. The faulty samples are generated by                    racy. As a global modeling method, LCDL may not have a
+        adding the bias on y3 of the normal samples, in which                      good representation ability for all modes. We can see from
+        the bias of +3 is added in mode 1 and 3, and the bias                      the monitoring results that the reconstruction errors of the
+        of −3 is added in mode 2 and 4.                                            latter three modes are quite greater than that of mode 1, which
+    (2) Offline modeling: the training of each method is divided                   leads to the increase of the control limit and the deterioration
+        into four phases. Each phase is allowed to use only one                    of the monitoring effect of mode 1. JMSDL alleviates the
+        mode dataset for training, and the training set of the                     catastrophic forgetting of dictionary by regularization, but it
+        four phases is assigned according to the order of mode                     often requires a certain similarity between the modes. We can
+        1, 2, 3, 4. In particular, since the LCDL method needs                     see that JMSDL forgets the representation of mode 3, which
+        to use all modes to train a global model, it is allowed                    leads to the increase of FAR. Compared with the other three
+        to reuse a small amount of training data of historical                     methods, IRCDL can well distinguish the normal samples and
+        modes for dictionary learning, while the other methods                     fault samples of four modes. It maintains the monitoring effect
+        cannot use historical data for dictionary learning and                     of historical modes while learning the representation of new
+        control limit calculating. Each dictionary has the same                    modes. The final monitoring performance is far superior to
+        size, and the number of dictionary atoms is 80. The                        others.
+        confidence level for all methods is 0.99. The sparsity of                     2) Zero-Forgetting Experiment: To verify the effect of
+        DL, JMSDL, IRCDL is 4 and the sparsity of LCDL is                          IRCDL’s zero-forgetting feature on process monitoring per-
+        3. The hyperparameters λ of JMSDL are 0.1, 0.8, 2.7.                       formance, the monitoring performance of IRCDL, DL and
+        The hyperparameters α and β of LCDL are 4.0 and 2.0,                       JMSDL in four training phases are compared, and the average
+        respectively. The initial rank and incremental rank of                     monitoring accuracy and forgetting rate are used as evaluation
+        IRCDL are 3 and 1, respectively. D1 , D2 , D3 , D4 of DL,                  indexes. The test data is the same as the monitoring data on
+        JMSDL and LCDL, U1 ∼ U4 , V1 ∼ V4 of IRCDL are                             process monitoring experiment, with a total of 4000 samples.
+        obtained in order after four training phases, where the                    Firstly, we use D1 of DL, JMSDL and U1 , V1 of IRCDL to
+        subscript indicates the corresponding training phase.                      monitor the test data and calculate the average monitoring
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17577
+
+
+
+
+                                                                                   Fig. 7. Overall change trend of average monitoring accuracy (a) and forgetting
+                                                                                   rate (b).
+
+
+
+
+                                                                                   Fig. 8. Cumulative optimization parameters and time of three methods.
+
+
+                                                                                   accuracy of JMSDL is far higher than that of DL. However, in
+                                                                                   the 4th training phase, the forgetting rate of JMSDL increases
+  Fig. 6. Monitoring results and average monitoring accuracy of the four           significantly, which severely affects the average monitoring
+  methods.(a) ∼ (d) show the monitoring results of DL, LCDL, JMSDL                 accuracy, resulting in the final monitoring performance of
+  and IRCDL respectively, where the blue part and the green part are the
+  reconstruction errors of normal samples and faulty samples respectively, and     JMSDL is worse than the proposed method. Compared with
+  the red line is the control limit. (e) shows the comparison of the average       the above two methods, the forgetting rate of IRCDL is always
+  monitoring accuracy of the four methods.                                         0%. The zero-forgetting feature of IRCDL ensures it can
+                                                                                   well maintain the monitoring effect of historical modes while
+                             TABLE II
+                                                                                   learning the representation of new modes, thus making the
+        AVERAGE M ONITORING ACCURACY AND F ORGETTING R ATE
+                                                                                   average monitoring accuracy steadily improve, which is the
+                                                                                   primary reason why the monitoring performance of IRCDL is
+                                                                                   far superior to other methods.
+                                                                                      3) Lightweight Dictionary Learning Experiment: The
+                                                                                   updating efficiency of the monitoring model is an important
+                                                                                   index to evaluate the process monitoring performance. To
+                                                                                   verify the improvement effect of IRCDL’s lightweight dic-
+                                                                                   tionary learning architecture on model optimization efficiency,
+                                                                                   the optimization efficiency of IRCDL, JMSDL and LCDL are
+                                                                                   compared, and the evaluation indexes include the cumulative
+  accuracy. Secondly, we use D2 of DL, JMSDL and U2 , V2 of                        number of optimization parameters and time of the model.
+  IRCDL to monitor the test data and calculate the evaluation                         We record the cumulative optimization parameters and time
+  indexes. Finally, we monitor the data in the same way using                      of LCDL, JMSDL and IRCDL in offline modeling stage.
+  the models obtained from the 3rd and 4th training phases and                     Notably, we limit the modes to appear in order, which con-
+  calculate the evaluation indexes.                                                forms to the real industrial process with continually emerging
+     The average monitoring accuracy and forgetting rate are                       operational modes. Therefore, for the global modeling method
+  shown in Table II and the overall change trend of them is                        LCDL, the data of four modes cannot be used for training at
+  shown in Fig. 7. It can be seen that DL has a very high forget-                  one time, but the training data of current mode and historical
+  ting rate. Every time the dictionary learns the representation of                modes can only be used for retraining when it is necessary to
+  new mode, it loses the ability to represent the historical mode.                 learn representation of new mode.
+  The reason why DL still has a memory retention rate close to                        The cumulative optimization parameters and time of the
+  50% is that its reconstruction error of historical faulty data                   whole modeling process of the three methods are shown in
+  is also very large, so the monitoring effect on faults has not                   Fig. 8. LCDL requires retraining all parameters for learning
+  changed. JMSDL ensures the similarity of dictionary before                       the representation of new mode, and the number of related
+  and after updating by regularization, thus greatly reducing the                  parameters increases with the number of modes. These issues
+  forgetting rate of dictionary. Therefore, the average monitoring                 result in significantly high cumulative optimization parameters
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  17578                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+                                                                                                                 TABLE III
+                                                                                            P ROCESS M ONITORING I NDEXES OF THE F OUR M ETHODS
+
+
+
+
+  Fig. 9. Structure of the roasting process.
+                                                                                   by bed layer deposition anomaly—caused by impurities or
+  and time. Additionally, LCDL needs to reuse historical modes                     insufficient airflow, leading to temperature/pressure fluctu-
+  data, and problems such as data imbalance can lead to a                          ations, reduced efficiency, or even shutdown risks. These
+  decrease in the performance of dictionary monitoring. There-                     faulty samples were incorporated into the test dataset, result-
+  fore, LCDL is only suitable for scenarios with a fixed number                    ing in 3000 training samples and 2000 test samples in
+  of modes. JMSDL, as an online updating method, has a faster                      total.
+  training speed compared with LCDL. Furthermore, it does                             (2) Offline modeling: In this stage, the training data from
+  not require historical data for training, which makes it more                    three modes are used to train DL, JMSDL, LCDL, and
+  suitable for processes with continually emerging operational                     IRCDL models. Each dictionary has the same size, and the
+  modes.                                                                           number of dictionary atoms is 100. The confidence level of
+     Compared with the other two methods, IRCDL reduces the                        all methods is 0.99 and the sparsity of each method is 5. The
+  redundant parameters of overcomplete dictionary significantly                    hyperparameters λ of JMSDL are 10,20. The hyperparameters
+  by low-rank decomposition. It establishes a lightweight dictio-                  of LCDL α and β are 4.0 and 2.0 respectively. The initial
+  nary learning framework. Assuming the size of the dictionary                     rank and incremental rank of IRCDL are 3 and 1 respectively.
+  is m×n and the incremental rank is 1, the required optimization                  D1 , D2 , D3 of DL, JMSDL and LCDL, U1 ∼ U3 , V1 ∼ V3
+  parameters in a training phase can be reduced to m+n through                     of IRCDL are obtained in order after three training phases,
+  low rank decomposition. Fig. 8 demonstrates that IRCDL                           where the subscript indicates the corresponding training
+  has much lower cumulative optimization parameters and time                       phase.
+  compared with the other two methods. Moreover, the monitor-                         (3) Online monitoring: in this stage, we use D3 of DL,
+  ing result shows that IRCDL has a higher average monitoring                      JMSDL, LCDL and U3 , V3 of IRCDL to monitor the test
+  accuracy. The lightweight dictionary learning architecture of                    data. The process monitoring indexes of the four methods
+  IRCDL significantly improves the model’s update efficiency                       are shown in Table III. It can be seen that all the four
+  without sacrificing monitoring accuracy.                                         methods can effectively detect faults. However, DL has a high
+                                                                                   FAR as it suffers catastrophic forgetting and cannot represent
+  B. Industrial Roasting Process Case                                              the historical data well, leading to low average monitoring
+     To verify the monitoring performance in real industrial                       accuracy. LCDL may not adequately represent all modes,
+  process based on IRCDL, this article performs experiments                        resulting in a decrease in average monitoring accuracy. JMSDL
+  by using data from a real roasting process of a zinc smelting                    and IRCDL have good monitoring performance of all modes.
+  plant. The structure of the roasting process is shown in                         However, JMSDL exhibits higher FAR for historical modes
+  Fig. 9. The roasting process, oxidizing the zinc concentrate                     due to a small amount of forgetting, resulting in slightly worse
+  at high temperature in the fluidized bed furnace to convert                      monitoring performance compared with IRCDL.
+  insoluble zinc sulfide into zinc oxide soluble in weak acid,                        2) Zero-Forgetting Experiment: Similar to the numerical
+  is a typical multimode industrial process, including healthy                     simulation case, to verify the effect of IRCDL’s zero-forgetting
+  condition, efficient condition, over-decomposition condition,                    feature on process monitoring performance, the monitoring
+  etc. The roasting process experiment verifies superiority of                     performance of IRCDL, DL and JMSDL in each training phase
+  IRCDL in real process monitoring from process monitoring                         are compared, the average monitoring accuracy and forgetting
+  performance and zero-forgetting feature.                                         rate are used as evaluation indexes. We use D1 ∼ D3 of DL,
+     1) Process Monitoring Experiment: To verify the supe-                         JMSDL and U1 ∼ U3 , V1 ∼ V3 of IRCDL to monitor the test
+  riority of IRCDL in process monitoring performance, the                          data and calculate the evaluation indexes in order.
+  evaluation indexes of IRCDL, DL, LCDL and JMSDL, includ-                            The monitoring results are shown in Fig. 10 and the
+  ing FDR, FAR and average monitoring accuracy, are used to                        average monitoring accuracy and forgetting rate are shown
+  compared. The detailed experimental steps are as follows:                        in Table IV. The results show that DL almost forget the
+     (1) Data collection: We collected 25-dimensional variables                    representation of historical modes completely every time it is
+  from a real roasting process, including temperature, pressure,                   updated, which leads to the deterioration of monitoring effect
+  etc. Three modes are selected as normal samples where mode                       on historical modes. The catastrophic forgetting of JMSDL
+  1 to 3 represent healthy condition, efficient condition and                      is greatly reduced by regularization, and its average monitor-
+  under-oxidation condition respectively. Each mode consists                       ing accuracy is gradually improved with continual learning.
+  of 1000 training samples and 500 test samples. Additionally,                     IRCDL can effectively learn the representation of new modes
+  500 faulty samples were collected from processes affected                        while maintaining zero-forgetting representation of historical
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                            17579
+
+
+
+                                                                                      and the improvement of lightweight dictionary learning archi-
+                                                                                      tecture on model updating efficiency. The result shows that
+                                                                                      IRCDL has the state-of-the-art continual learning ability and
+                                                                                      process monitoring performance. This study assumes direct
+                                                                                      parametric variations between different modes. However, grad-
+                                                                                      ual transitions between modes also common in practice, and
+                                                                                      pose significant monitoring challenges due to their potential to
+                                                                                      degrade model integrity. These considerations motivate future
+                                                                                      development of robust mode transition monitoring solutions.
+
+                                                                                                                   R EFERENCES
+                                                                                      [1]  S.-K.-S. Fan, C.-Y. Hsu, D.-M. Tsai, F. He, and C.-C. Cheng,
+                                                                                           “Data-driven approach for fault detection and diagnostic in semicon-
+                                                                                           ductor manufacturing,” IEEE Trans. Autom. Sci. Eng., vol. 17, no. 4,
+                                                                                           pp. 1925–1936, Oct. 2020.
+                                                                                      [2] S. Windmann, “Data-driven fault detection in industrial batch processes
+                                                                                           based on a stochastic hybrid process model,” IEEE Trans. Autom. Sci.
+                                                                                           Eng., vol. 19, no. 4, pp. 3888–3902, Oct. 2022.
+  Fig. 10. Monitoring results of three methods in different training phases.          [3] Z. Chai and C. Zhao, “A fine-grained adversarial network method for
+  From left to right are phase 1 to 3. The blue part and the green part are the            cross-domain industrial fault diagnosis,” IEEE Trans. Autom. Sci. Eng.,
+  reconstruction errors of normal samples and fault samples respectively, and              vol. 17, no. 3, pp. 1432–1442, Jul. 2020.
+  the red line is the normalized control limit. (a)∼(c), (e)∼(h), (g)∼(h) represent   [4] Y. Liao et al., “PPDM++: Parallel point detection and matching for fast
+  the monitoring results of DL, JMSDL, IRCDL, respectively.                                and accurate HOI detection,” IEEE Trans. Pattern Anal. Mach. Intell.,
+                                                                                           vol. 46, no. 10, pp. 6826–6841, Oct. 2024.
+                                                                                      [5] N. Shlezinger, J. Whang, Y. C. Eldar, and A. G. Dimakis, “Model-based
+                                    TABLE IV                                               deep learning,” Proc. IEEE, vol. 111, no. 5, pp. 465–499, May 2023.
+         AVERAGE M ONITORING ACCURACY AND F ORGETTING R ATE                           [6] J. Ma and J. Zhang, “Progress of process monitoring for the multi-mode
+                                                                                           process: A review,” Appl. Sci., vol. 12, no. 14, p. 7207, Jul. 2022.
+                                                                                      [7] X. Ma, Y. Si, Y. Qin, and Y. Wang, “Fault detection for dynamic pro-
+                                                                                           cesses based on recursive innovational component statistical analysis,”
+                                                                                           IEEE Trans. Autom. Sci. Eng., vol. 20, no. 1, pp. 310–319, Jan. 2023.
+                                                                                      [8] V. Nasir and F. Sassani, “A review on deep learning in machining and
+                                                                                           tool monitoring: Methods, opportunities, and challenges,” Int. J. Adv.
+                                                                                           Manuf. Technol., vol. 115, nos. 9–10, pp. 2683–2709, Aug. 2021.
+                                                                                      [9] M. Zhao, J. Jiao, and J. Lin, “A data-driven monitoring scheme for
+                                                                                           rotating machinery via self-comparison approach,” IEEE Trans. Ind.
+                                                                                           Informat., vol. 15, no. 4, pp. 2435–2445, Apr. 2019.
+                                                                                      [10] Y. Fu, J. Ding, and X. Xu, “Low-rank multimanifold embedding learning
+                                                                                           for multimode process monitoring,” IEEE Trans. Ind. Informat., vol. 20,
+                                                                                           no. 3, pp. 3468–3477, Mar. 2024.
+                                                                                      [11] Q. Chen and Y. Wang, “Key-performance-indicator-related state mon-
+                                                                                           itoring based on kernel canonical correlation analysis,” Control Eng.
+                                                                                           Pract., vol. 107, Feb. 2021, Art. no. 104692.
+                                                                                      [12] Q. Lu, B. Jiang, R. B. Gopaluni, P. D. Loewen, and R. D. Braatz, “Sparse
+  modes. As JMSDL has some forgetting phenomenon, the final                                canonical variate analysis approach for process monitoring,” J. Process
+  monitoring performance of JMSDL is slightly worse than that                              Control, vol. 71, pp. 90–102, Nov. 2018.
+  of IRCDL.                                                                           [13] Y. Dong and S. J. Qin, “A novel dynamic PCA algorithm for dynamic
+                                                                                           data modeling and process monitoring,” J. Process Control, vol. 67,
+                                                                                           pp. 1–11, Jul. 2018.
+                              V. C ONCLUSION                                          [14] J. Zhu, Z. Ge, and Z. Song, “Non-Gaussian industrial process monitoring
+                                                                                           with probabilistic independent component analysis,” IEEE Trans. Autom.
+     Modern industrial processes usually operate under different                           Sci. Eng., vol. 14, no. 2, pp. 1309–1319, Apr. 2017.
+  modes due to variations in raw materials and production                             [15] M. Qui nones-Grueiro, A. Prieto-Moreno, C. Verde, and O. Llanes-
+                                                                                           Santiago, “Data-driven monitoring of multimode continuous processes:
+  loads, and there are often substantial differences between                               A review,” Chemometrics Intell. Lab. Syst., vol. 189, pp. 56–71, Jun.
+  different modes. Aiming at the serious catastrophic forgetting                           2019.
+  in long term tasks with various modes, this article proposes                        [16] R. Jin and K. Liu, “Multimode variation modeling and process monitor-
+                                                                                           ing for serial–parallel multistage manufacturing processes,” IIE Trans.,
+  a multimode process monitoring method based on Incre-                                    vol. 45, no. 6, pp. 617–629, Jun. 2013.
+  mental Rank Continual Dictionary Learning (IRCDL). The                              [17] J. Guo, X. Wang, and Y. Li, “KNN based on probability density for fault
+  proposed method captures the intrinsic features of different                             detection in multimodal processes,” J. Chemometrics, vol. 32, no. 7,
+                                                                                           p. 3021, Jul. 2018.
+  modes accurately through low-rank matrix, and integrates the                        [18] K. Peng, K. Zhang, B. You, and J. Dong, “Quality-related prediction
+  incremental learning framework based on low-rank matrix                                  and monitoring of multi-mode processes using multiple PLS with
+  augmentation with adaptive weight selector, establishing                                 application to an industrial hot strip mill,” Neurocomputing, vol. 168,
+                                                                                           pp. 1094–1103, Nov. 2015.
+  a zero-forgetting dictionary learning architecture. By automat-                     [19] J. Yu and S. J. Qin, “Multimode process monitoring with Bayesian
+  ically fusing knowledge, the dictionary can represent different                          inference-based finite Gaussian mixture models,” AIChE J., vol. 54,
+  modes adaptively and eliminate the dependence on the simi-                               no. 7, pp. 1811–1829, 2008.
+                                                                                      [20] K. Huang, Y. Wu, C. Yang, G. Peng, and W. Shen, “Structure dictionary
+  larity of different modes, realizing the precise monitoring of                           learning-based multimode process monitoring and its application to
+  multimode process. Extensive experiments verify the positive                             aluminum electrolysis process,” IEEE Trans. Autom. Sci. Eng., vol. 17,
+  effect of zero-forgetting feature on monitoring performance                              no. 4, pp. 1989–2003, Oct. 2020.
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+  17580                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+  [21] C. Ning, M. Chen, and D. Zhou, “Sparse contribution plot for fault diag-                              Weiyi Feng received the B.E. degree in automation
+       nosis of multimodal chemical processes,” IFAC-PapersOnLine, vol. 48,                                  from Central South University, Changsha, China,
+       no. 21, pp. 619–626, 2015.                                                                            in 2024, where he is currently pursuing the M.A.
+  [22] K. Huang et al., “Adaptive process monitoring via online dictio-                                      degree in electronic information engineering. His
+       nary learning and its industrial application,” ISA Trans., vol. 114,                                  research interests include continual learning, process
+       pp. 399–412, Aug. 2021.                                                                               monitoring, and pattern recognition.
+  [23] J. Zhang, D. Zhou, and M. Chen, “Adaptive cointegration analysis
+       and modified RPCA with continual learning ability for monitoring
+       multimode nonstationary processes,” IEEE Trans. Cybern., vol. 53,
+       no. 8, pp. 4841–4854, Aug. 2022.
+  [24] K. James et al., “Overcoming catastrophic forgetting in neural
+       networks,” Proc. Nat. Acad. Sci. USA, vol. 114, no. 13, pp. 3521–3526,
+       Mar. 2017.                                                                                            Zixuan Chen received the B.E. degree in automa-
+  [25] Z. Li and D. Hoiem, “Learning without forgetting,” IEEE Trans. Pattern                                tion from China University of Geosciences, Wuhan,
+       Anal. Mach. Intell., vol. 40, no. 12, pp. 2935–2947, Dec. 2017.                                       China, in 2023. He is currently pursuing the Ph.D.
+  [26] J. Zhang, D. Zhou, and M. Chen, “Monitoring multimode processes:                                      degree in control science and engineering with Cen-
+       A modified PCA algorithm with continual learning ability,” J. Process                                 tral South University, Changsha, China. His research
+       Control, vol. 103, pp. 76–86, Jul. 2021.                                                              interests include process monitoring, continual learn-
+  [27] K. Huang et al., “Adaptive multimode process monitoring based on                                      ing, and machine learning.
+       mode-matching and similarity-preserving dictionary learning,” IEEE
+       Trans. Cybern., vol. 53, no. 6, pp. 3974–3987, Jun. 2022.
+  [28] Z. Chen, K. Huang, D. Wu, C. Yang, and W. Gui, “Global information-
+       based lifelong dictionary learning for multimode process monitoring,”
+       IEEE Trans. Syst., Man, Cybern., Syst., vol. 54, no. 12, pp. 7182–7194,
+       Dec. 2024.
+  [29] C. Bao, H. Ji, Y. Quan, and Z. Shen, “Dictionary learning for sparse                                  Dehao Wu received the B.E. degree in automation
+       coding: Algorithms and convergence analysis,” IEEE Trans. Pattern                                     from the University of Science and Technology Bei-
+       Anal. Mach. Intell., vol. 38, no. 7, pp. 1356–1369, Jul. 2016.                                        jing, Beijing, China, in 2016, and the Ph.D. degree
+  [30] S. K. Sahoo and A. Makur, “Signal recovery from random measurements                                   in control science and engineering from Tsinghua
+       via extended orthogonal matching pursuit,” IEEE Trans. Signal Process.,                               University, Beijing, in 2022. He is currently a Lec-
+       vol. 63, no. 10, pp. 2572–2581, May 2015.                                                             turer with the School of Automation, Central South
+  [31] M. Aharon, M. Elad, and A. Bruckstein, “K-SVD: An algorithm for                                       University, Changsha, China. His research interests
+       designing overcomplete dictionaries for sparse representation,” IEEE                                  include process monitoring, fault diagnosis, statisti-
+       Trans. Signal Process., vol. 54, no. 11, pp. 4311–4322, Nov. 2006.                                    cal machine learning, and optimization.
+  [32] T. Lesort, V. Lomonaco, A. Stoian, D. Maltoni, D. Filliat, and N. Dı́az-
+       Rodrı́guez, “Continual learning for robotics: Definition, framework,
+       learning strategies, opportunities and challenges,” Inf. Fusion, vol. 58,
+       pp. 52–68, Jun. 2020.
+  [33] Z. Jiang, Z. Lin, and L. S. Davis, “Label consistent K-SVD: Learning                                  Chunhua Yang (Fellow, IEEE) received the M.S.
+       a discriminative dictionary for recognition,” IEEE Trans. Pattern Anal.                               degree in automatic control engineering and the
+       Mach. Intell., vol. 35, no. 11, pp. 2651–2664, Nov. 2013.                                             Ph.D. degree in control science and engineering from
+  [34] J. Zhang, D. Zhou, and M. Chen, “Self-learning sparse PCA for                                         Central South University, Changsha, China, in 1988
+       multimode process monitoring,” IEEE Trans. Ind. Informat., vol. 19,                                   and 2002, respectively. Since 1999, she has been a
+       no. 1, pp. 29–39, Jan. 2023.                                                                          Full Professor with the School of Information Sci-
+                                                                                                             ence and Engineering, Central South University. She
+                                                                                                             is currently the HoD of the School of Automation.
+                                                                                                             Her current research interests include modeling and
+                                                                                                             optimal control of complex industrial processes, and
+                                                                                                             intelligent control systems.
+
+
+
+                           Keke Huang received the B.E. degree in automatic
+                           control from Northeastern University, Shenyang,                                   Weihua Gui received the B.Eng. degree in electrical
+                           China, in 2012, and the Ph.D. degree in control                                   engineering and the M.S. degree in automatic control
+                           science and engineering from Tsinghua University,                                 engineering from Central South University, Chang-
+                           Beijing, China, in 2017. He was an Associate Pro-                                 sha, China, in 1976 and 1981, respectively. Since
+                           fessor with Central South University, Changsha,                                   2013, he has been an Academician of the Chinese
+                           China, from April 2017 to September 2021. He                                      Academy of Engineering. He is currently with the
+                           is currently a Full Professor with the School of                                  School of Automation, Central South University. His
+                           Automation, Central South University. His research                                current research interests include modeling and opti-
+                           interests include industrial big data, process moni-                              mal control of complex industrial processes, fault
+                           toring and control, and network sciences.                                         diagnoses, and distributed robust control.
+
+
+
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

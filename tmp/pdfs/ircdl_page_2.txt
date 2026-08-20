@@ -1,0 +1,65 @@
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17569
+
+
+
+  capabilities and accurate monitoring performance, they have                      learn the representations of new modes. Huang et al. [22]
+  become the mainstream approach in process monitoring [7],                        proposed a process monitoring method based on online dictio-
+  [8], [9]. The data-driven methods represented by Multivari-                      nary learning and applied it to aluminum electrolysis process.
+  ate Statistical Process Monitoring (MSPM) show excellent                         Zhang et al. [23] proposed an recursive PCA method for mul-
+  performance in high-dimensional and high-correlation process                     timode non-stationary processes with adaptive cointegration
+  monitoring [10]. Chen and Wang [11] proposed two methods                         analysis to distinguish faults from normal data. However, the
+  to improve kernel canonical analysis method to deal with                         online updating method suffers from the issue of catastrophic
+  key-performance-indicator-related issue in process monitoring.                   forgetting, that is, when the model learns to represent new
+  Lu et al. [12] proposed the sparse canonical variate analysis                    modes, it often loses its ability to represent historical modes.
+  method to realize high dimensional process monitoring prob-                      This leads to a significant decline in monitoring performance
+  lem with collinear process variables or few samples. Dong                        of the updated model for historical modes.
+  and Qin [13] proposed the dynamic principal component                               To address the problem of catastrophic forgetting, many
+  analysis (PCA) method to captures the dynamic variations                         continual learning methods have been proposed recently. Kirk-
+  in data during process monitoring. Zhu et al. [14] proposed                      patrick et al. [24] proposed the elastic weight consolidation
+  the probabilistic independent component analysis method for                      (EWC) method, which reduces the catastrophic forgetting of
+  modeling and monitoring non-Gaussian processes.                                  the model by protecting the important parameters of neural
+     Although the aforementioned methods have achieved some                        network in previous task. Li and Hoiem [25] proposed the
+  success, they often require data to follow a single distribution.                learning without forgetting method, which first applies the idea
+  Actually, due to the variations in raw materials, production                     of knowledge distillation to the field of continual learning. At
+  loads, etc., real industrial processes usually operate under                     the same time, these ideas are also transferred to the field
+  variable modes [15], [16], which brings new challenges to                        of process monitoring, improving many traditional process
+  process monitoring. To solve the problem of multimode pro-                       monitoring methods based on online updating. Zhang et al.
+  cess monitoring, many advanced methods have been proposed,                       [26] proposed the PCA-EWC method, integrating the EWC
+  including the multiple model method and global modeling                          into the process monitoring method based on PCA. Huang et
+  method.                                                                          al. [27] proposed the jointly mode-matching and similarity-
+     The multiple model method establishes a dedicated model                       preserving dictionary learning (JMSDL) method, which
+  for each mode, and the most suitable model is selected for                       ensures the similarity of dictionaries before and after updat-
+  online monitoring by model matching mechanism [17]. For                          ing by regularization, and effectively alleviates catastrophic
+  example, Peng et al. [18] proposed a multiple partial least                      forgetting. Chen et al. [28] proposed the global information-
+  squares method based on Gaussian mixture model (GMM)                             based lifelong dictionary learning method, constraining
+  and realized fault detection for hot strip mill process. The                     changes of the important atoms in dictionary to prevent
+  global modeling method aims to establish a model capable                         forgetting.
+  of representing all modes, which eliminates the multimode                           Although these methods mitigate the negative impact of
+  characteristics of different modes data by searching for com-                    catastrophic forgetting on monitoring performance and have
+  mon characteristics and calculates the global monitoring index                   been effectively applied in multimode process monitoring,
+  for online monitoring. Yu and Qin [19] proposed a multi-                         they typically require sufficient similarity between different
+  mode process monitoring method based on finite GMM and                           modes to ensure that the shared parameter space of the
+  Bayesian inference. Huang et al. [20] proposed structure dic-                    model can adequately represent each mode. However, there are
+  tionary learning method, which divides the representation into                   often substantial differences between modes in practice, and
+  common and mode-specific representation, greatly improv-                         as new modes continually emerge, the interference between
+  ing the monitoring performance of global model method.                           these varying types of knowledge also increases. To address
+  Ning et al. [21] proposed the label consistent dictionary                        these issues, this article proposes a zero-forgetting continual
+  learning (LCDL) method for process monitoring in chemical                        dictionary learning method: Incremental Rank Continual Dic-
+  industry. Although the methods mentioned above have shown                        tionary Learning (IRCDL). The proposed method integrates
+  success in multimode process monitoring, they struggle to                        the incremental learning framework based on low-rank matrix
+  adapt to real industrial processes where operational modes                       augmentation with the adaptive weight selector, enabling the
+  continually emerge. In the case of the multiple-model method,                    dictionary to retain knowledge of different modes, so as to
+  the emergence of new modes results in an increasing number                       realize the effective representation of different modes and
+  of monitoring models, which imposes a substantial burden on                      the accurate monitoring of multimode process. The main
+  storage and model management. On the other hand, the global                      contribution of this article are as follows.
+  model method requires data from all modes to establish a                            1) To address the issue of information redundancy exist-
+  global monitoring model. As the number of modes grows, the                              ing in overcomplete dictionary, a more efficient and
+  training data size also expands, leading to longer retraining                           lightweight dictionary construction method based on
+  times and additional storage requirements for historical data.                          low-rank matrices weighting is proposed. This approach
+  The online updating method eliminates the need to manage                                uses low-rank matrices to accurately capture the intrinsic
+  and deploy multiple models or store historical data. Instead, it                        features of different modes, thereby reducing redundant
+  trains an initial model using historical data and then adaptively                       parameters and significantly enhancing model updating
+  updates it for new modes. This allows the model to continually                          efficiency.
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

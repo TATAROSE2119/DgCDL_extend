@@ -1,0 +1,55 @@
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17577
+
+
+
+
+                                                                                   Fig. 7. Overall change trend of average monitoring accuracy (a) and forgetting
+                                                                                   rate (b).
+
+
+
+
+                                                                                   Fig. 8. Cumulative optimization parameters and time of three methods.
+
+
+                                                                                   accuracy of JMSDL is far higher than that of DL. However, in
+                                                                                   the 4th training phase, the forgetting rate of JMSDL increases
+  Fig. 6. Monitoring results and average monitoring accuracy of the four           significantly, which severely affects the average monitoring
+  methods.(a) ∼ (d) show the monitoring results of DL, LCDL, JMSDL                 accuracy, resulting in the final monitoring performance of
+  and IRCDL respectively, where the blue part and the green part are the
+  reconstruction errors of normal samples and faulty samples respectively, and     JMSDL is worse than the proposed method. Compared with
+  the red line is the control limit. (e) shows the comparison of the average       the above two methods, the forgetting rate of IRCDL is always
+  monitoring accuracy of the four methods.                                         0%. The zero-forgetting feature of IRCDL ensures it can
+                                                                                   well maintain the monitoring effect of historical modes while
+                             TABLE II
+                                                                                   learning the representation of new modes, thus making the
+        AVERAGE M ONITORING ACCURACY AND F ORGETTING R ATE
+                                                                                   average monitoring accuracy steadily improve, which is the
+                                                                                   primary reason why the monitoring performance of IRCDL is
+                                                                                   far superior to other methods.
+                                                                                      3) Lightweight Dictionary Learning Experiment: The
+                                                                                   updating efficiency of the monitoring model is an important
+                                                                                   index to evaluate the process monitoring performance. To
+                                                                                   verify the improvement effect of IRCDL’s lightweight dic-
+                                                                                   tionary learning architecture on model optimization efficiency,
+                                                                                   the optimization efficiency of IRCDL, JMSDL and LCDL are
+                                                                                   compared, and the evaluation indexes include the cumulative
+  accuracy. Secondly, we use D2 of DL, JMSDL and U2 , V2 of                        number of optimization parameters and time of the model.
+  IRCDL to monitor the test data and calculate the evaluation                         We record the cumulative optimization parameters and time
+  indexes. Finally, we monitor the data in the same way using                      of LCDL, JMSDL and IRCDL in offline modeling stage.
+  the models obtained from the 3rd and 4th training phases and                     Notably, we limit the modes to appear in order, which con-
+  calculate the evaluation indexes.                                                forms to the real industrial process with continually emerging
+     The average monitoring accuracy and forgetting rate are                       operational modes. Therefore, for the global modeling method
+  shown in Table II and the overall change trend of them is                        LCDL, the data of four modes cannot be used for training at
+  shown in Fig. 7. It can be seen that DL has a very high forget-                  one time, but the training data of current mode and historical
+  ting rate. Every time the dictionary learns the representation of                modes can only be used for retraining when it is necessary to
+  new mode, it loses the ability to represent the historical mode.                 learn representation of new mode.
+  The reason why DL still has a memory retention rate close to                        The cumulative optimization parameters and time of the
+  50% is that its reconstruction error of historical faulty data                   whole modeling process of the three methods are shown in
+  is also very large, so the monitoring effect on faults has not                   Fig. 8. LCDL requires retraining all parameters for learning
+  changed. JMSDL ensures the similarity of dictionary before                       the representation of new mode, and the number of related
+  and after updating by regularization, thus greatly reducing the                  parameters increases with the number of modes. These issues
+  forgetting rate of dictionary. Therefore, the average monitoring                 result in significantly high cumulative optimization parameters
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

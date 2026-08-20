@@ -1,0 +1,5 @@
+Variant,Raw_Training_Storage_MB,Persistent_CDF_State_KB,Peak_Current_Residual_Buffer_KB,Normalization_Storage_KB,Final_Dictionary_Storage_KB,Total_Deployable_Storage_KB,Raw_to_Deployable_Compression_Ratio,CDF_Grid_Points
+DgCDL,0.30517578125,8.0078125,7.8125,0.625,1,9.6328125,32.441200324412,512
+w/o_{AAR},0.30517578125,8.0078125,7.8125,0.625,1,9.6328125,32.441200324412,512
+w/o_{PSP},0.30517578125,8.0078125,7.8125,0.625,1,9.6328125,32.441200324412,512
+w/o_{Both},0.30517578125,8.0078125,7.8125,0.625,1,9.6328125,32.441200324412,512

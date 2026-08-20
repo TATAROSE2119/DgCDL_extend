@@ -1,0 +1,94 @@
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17573
+
+
+  Algorithm 2 Incremental Update of Low-Rank Matrix                                maintaining zero-forgetting of historical modes. In particular,
+  Input: Mode n training set Xn , sparsity T, incremental rank k,                  the redundant parameters of the dictionary are significantly
+      historical low-rank matrix Uo , Vo .                                         reduced by low-rank decomposition. When learning the repre-
+      Step1: Solve for the optimal Dn in (9):                                      sentation of a new mode, only the incremental low-rank matrix
+      while i < iteration do                                                       with fewer parameters needs to be optimized, which improves
+         1) Fix Dn , use OMP to solve the current optimal W.                       the efficiency of model optimization significantly.
+         2) Fix W, use KSVD to solve the current optimal Dn .
+      end while                                                                    D. Online Monitoring
+      Step2: Solve for the optimal ∆Un , ∆S n , ∆Vn in (10):
+                                                                                      1) Adaptive Weight Selector: Traditional online updating
+         1) Perform SVD decomposition on Dn .
+                                                                                   methods aim to find the intersection of two parameter spaces
+         2) Update ∆S n with the first maximum k singular
+                                                                                   that are optimal on new and old tasks respectively, ensur-
+            values.
+                                                                                   ing that the model can represent both new and old modes
+         3) Update ∆Un , ∆Vn with the singular vectors.
+                                                                                   simultaneously. However, this approach not only requires
+      Step3: Use weight selector(to solve S o0 in (11).
+                                                                                   sufficient similarity between different modes but also sacrifices
+                                   Un = [Uo , ∆Un ]
+  Output: New low-rank matrix                      T                              the representation performance for each individual mode. In
+                                   Vn = VoT , ∆VnT
+                                           
+                                                                                   contrast, IRCDL cleverly assigns dedicated parameter spaces
+                                                                                   to each mode, avoiding interference between knowledge while
+                                                                                   eliminating the dependence on the similarity between different
+  where Xn denotes the mode n training set. ∆Un , ∆Vn denote                       modes. On this basis, an adaptive weight selector is designed
+  the incremental low-rank matrix training for mode n. Uo , Vo                     to automatically optimize the weights of the low-rank matrices
+  denote the historical low-rank matrix. ∆S n and S o0 denote                      to represent different modes, achieving adaptive fusion of
+  the weights assigned to incremental and historical low-rank                      knowledge. This adaptive fusion utilizes the knowledge from
+  matrices, respectively. The equivalent formula of (8) is as                      all parameter spaces to construct a comprehensive dictionary,
+  follows:                                                                         greatly enhancing the model’s representation capability and
+                                                                                   effectively addressing the degradation of representation perfor-
+           hDn , Wi = arg min kXn − Dn Wk2F + λ kWk1
+                             ˚
+                                                           (9)                     mance caused by insufficient information of low-rank matrix.
+                             Dn ,W
+                                                                                      The weight selector is required to solve the following
+  which can be solved by alternating iteration method. Firstly,                    optimization problem:
+  fix Dn and use OMP method to solve the current optimal
+                                                                                   hS , wi i = arg min kxi − (US V) wi k2F + kwi k1 for i = 1, · · · , n
+                                                                                                      ˚
+  W. Secondly, fix W and use KSVD method to solve the                                             S ,wi
+  current optimal Dn . The dictionary Dn can be obtained when                                                                                  (12)
+  a sufficient number of iterations is reached or the convergence                  where S denotes the weight selector which is a diagonal
+  condition is met. The optimization problem to obtain the                         matrix. wi denotes the sparse code vector. xi denotes the
+  incremental low-rank matrix is as follows:                                       monitoring data. There are two optimization variables in (12)
+                 n                                  2o                            which can be solved by the alternating iteration method.
+             min Dn − Uo S o0 Vo + ∆Un ∆S n ∆Vn F ,
+                                                                                   Firstly, fix wi when optimizing S. Then, fix S and use OMP
+              s.t. rank (∆Un ) = rank (∆Vn ) = k                          (10)     method to solve the current optimal wi . The optimal weights
+                             n
+                                               2
+                                                 o                                 S can be obtained after alternating iteration optimization.
+               S o = arg min DR − Uo S o0 Vo F
+              ˝ 0˛
+                                                                          (11)
+                          S o0                                                       The optimization of S is described as follows. Convert the
+                                                                                   F-norm in (12) to the trace form:
+  where DR = Dn − ∆Un ∆S n ∆Vn denotes the remaining part of
+  the dictionary except for the incremental part. To capture the                                 kxi − (US V) wi k2F
+                                                                                                                                            
+  key information of Dn , we perform SVD decomposition on                                               −xi wTi V T S T U T − (US V) wi xiT
+                                                                                                 = tr                                                       (13)
+  Dn and select the first k maximum singular values to update                                           +(US V)wi wTi (V T S T U T ) + xi xiT
+  ∆S n . The singular vectors are used to update the incremental
+                                                                                   The partial derivative of equation (13) is as follows:
+  low-rank matrix ∆Un , ∆Vn . To compensate for the loss of
+  information DR , we use weight selector to solve the optimal                                            Vwi wTi V T S U T U = Vwi xiT U                   (14)
+  weights assigned to historical low-rank matrix S o0 in (11).
+                                                                                   Let Vwi = A, Vwi xiT U = C, rewrite (14) as follows:
+  The principle of the weight selector can be found in online
+  monitoring stage. The detailed algorithm steps are summarized                                              AAT × S × U T U = C                            (15)
+  in Algorithm 2.
+                                                                                   Perform orthogonal diagonal decomposition on matrices AAT
+     The dedicated low-rank matrix accurately captures the
+                                                                                   and U T U:
+  intrinsic feature of each mode, which means freezing the low-
+                                                                                                  min U1 Σ1 U1T S U T U −C F
+                                                                                                                        
+  rank matrix is equivalent to retaining the key representation
+  information of different modes. New low-rank matrix is trained                                    ⇒ min kΣ1 M1 − M2 kF
+  to learn the representation of new mode and integrated with
+  the previously frozen historical low-rank matrices, enabling                                      ⇒ S U T U = U 1 M1 = D
+                                                                                                    ⇒ min S V2 Σ2 V2T − D F
+                                                                                                                       
+  the dictionary can learn the representation of new mode while
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

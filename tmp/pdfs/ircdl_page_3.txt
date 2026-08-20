@@ -1,0 +1,86 @@
+  17570                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+     2) An incremental learning framework based on low-                            this article proposes a novel Incremental Rank Continual Dic-
+        rank matrix augmentation is proposed, which trains a                       tionary Learning (IRCDL) method. This section will provide a
+        dedicated low-rank matrix for each new mode and incre-                     detailed explanation of the problem formulation and the overall
+        mentally integrates it with previously frozen historical                   framework of IRCDL.
+        low-rank matrices to adapt to the dynamic variations                       A. Problem Formulation
+        of industrial process. Notably, this approach mitigates
+        interference between different knowledge and realizes                         Consider a multimode process operating sequentially as
+                                                                                   [Mode1 , · · · , Moden , · · ·], where each mode has distinct distri-
+        zero-forgetting of historical modes.
+                                                                                   butions. The sequentially collected multimode data is denoted
+     3) An adaptive weight selector is proposed to automatically
+        optimize the weights of low-rank matrices, facilitat-                      as X = [X1 , · · · , Xn , · · ·], with Xn = {xin }i=1  Nn
+                                                                                                                                              representing
+        ing adaptive knowledge fusion and enhancing their                          the dataset for mode n, containing Nn samples, where each
+        representation capability. Furthermore, precise mode-                      sample xin ∈ Rm . Each mode follows a specific distribution
+        identification is achieved by evaluating the contribution                  [P1 , · · · , Pn , · · · ], and modes deviating from these distributions
+                                                                                   are considered “out-of-control” (OOC) modes, indicating sys-
+        of each low-rank matrix, significantly improving process
+        monitoring performance.                                                    tem malfunctions. The task of online monitoring is to detect
+                                                                                   whether the online data is normal or faulty. In order to enhance
+     The remainder of this article is structured as follows. The                   the clarity of the proposed method, we formalize the following
+  dictionary learning principle is presented in Section II. The                    assumptions about the transition process of different modes
+  multimode process monitoring method based on IRCDL is                            and model adaptation.
+  presented in detail in Section III. In Section IV, extensive                        Assumption 1: Data distribution shifts during mode transi-
+  experiments are performed to verify the superiority of the                       tions, where the underlying reason is the parametric variations
+  proposed method in continual learning and process monitoring.                    directly between the historical mode and new mode.
+  Finally, the conclusion is given in Section V.                                      Assumption 2: The steady-state duration time satisfies T s ≥
+                                                                                   τmin , where τmin denotes the minimum data acquisition window
+                             II. P RELIMINARY                                      required for new mode model adaptation.
+    Dictionary learning [29] is to learn a dictionary D =                             Generally, the assumptions are reasonable. Taking a
+  [d1 , . . ., dK ] ∈ Rm×K to represent data X ∈ Rm×N , and each                   dynamic system as an example: During t = [T 1 , T 2 ], the
+  column di ∈ Rm is called an atom. Mathematically, the                            system model is y(k + 1) = f (Y(k), U(k); θ1 ) with data X1 ,
+  optimization problem of dictionary learning is as follows:                       where Y(k) = [y(k), y(k − 1), · · · , y(k − ly )] and U(k) =
+                                                                                   [u(k), u(k − 1), · · · , u(k − lu )]. During t = [T 2 + 1, T 3 ], the
+        hD, Wi = arg min kX − DWk2F
+                           ˚
+                                            s.t. ∀i, kwi k0 ≤ T (1)                system model becomes y(k + 1) = f (Y(k), U(k); θ2 ) with data
+                      D,W
+                                                                                   X2 . Due to the change in underlying model parameters, the
+  where kX − DWk2F denotes the reconstruction error and k·kF                       process monitoring model learned from mode 1 data X1 cannot
+  denotes the Frobenius norm of the matrix. k·k0 denotes the                       be directly applied to monitoring mode 2. This paper focuses
+  L0 norm of the vector, which counts the number of non-                           on scenarios where system parameters transition directly from
+  zero values in the vector. W ∈ RK×N denotes the sparsity                         θ1 to θ2 , which is a common occurrence in real industrial
+  coding matrix. The given sparsity T is used to constrain the                     processes. For example, different production specifications
+  dictionary to use no more than T atoms to reconstruct the data.                  and processes require distinct parameters, leading to direct
+  Generally, it is common to replace the L0 norm with L1 norm                      parameter adjustments.
+  approximately, thereby transforming (1) to an unconstrained                         The initial model D1 is trained on X1 to monitor Mode1 , and
+  optimization problem as follows:                                                 updated to D2 for monitoring Mode1,2 using X2 . Similarly,
+                                                                                   Dn−1 is updated to Dn with Xn . In this way, the sequence
+            hD, Wi = arg min kX − DWk2F + λ kWk1
+                              ˚
+                                                              (2)
+                             D,W                                                   of models [D1 , D2 , . . ., Dn , . . .] is trained offline using data
+                                                                                   [X1 , X2 , . . ., Xn , . . .], where Dn monitors Mode1∼n . Traditional
+  There are two optimization variables D and W in (2), which
+                                                                                   online update methods face catastrophic forgetting: when the
+  can be solved by alternating iteration method. Fix D and
+                                                                                   model is updated to handle new modes, it loses the ability
+  use the orthogonal matching pursuit (OMP) [30] method to
+                                                                                   to effectively monitor earlier modes, as shown in Fig. 1.
+  solve the current optimal W, then fix W and use KSVD
+                                                                                   To mitigate forgetting, regularization-based methods protect
+  [31] method to solve the current optimal D. The optimal
+                                                                                   key parameters, but they cannot entirely eliminate the inter-
+  values of two variables can be obtained when a sufficient
+                                                                                   ference between new and old knowledge. Another approach
+  number of iterations are reached or the convergence condition
+                                                                                   is to dedicate separate dictionaries for each mode, though
+  is met. As a powerful machine learning method, dictio-
+                                                                                   this increases redundancy and storage requirements. To solve
+  nary learning exhibits a strong ability to represent unimode
+                                                                                   these issues, the IRCDL method is proposed to eliminate
+  data, making it has a wide range of applications in process
+                                                                                   interference between knowledge and achieve zero-forgetting
+  monitoring.
+                                                                                   using a low-rank matrix with low storage cost for each mode.
+
+                            III. M ETHODOLOGY                                      B. Overall Framework of IRCDL
+    To mitigate catastrophic forgetting in online updating meth-                     The IRCDL-based multimode process monitoring frame-
+  ods and achieve accurate monitoring of multimode processes,                      work, as shown in Fig. 2, consists of two main stages:
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

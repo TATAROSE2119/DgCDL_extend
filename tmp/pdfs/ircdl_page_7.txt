@@ -1,0 +1,73 @@
+  17574                                                                        IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+                   ⇒ min kM1 Σ2 − M2 kF
+                   ⇒ S V 2 = M1                                                (16)
+  where both of AAT and U T U are real symmetric matrix, so
+  U1T = U1−1 , V2T = V2−1 . Since S is a diagonal matrix, rewrite
+  the equation S V2 = M1 as follows:
+                si · [vi1 , vi2 , · · · , vin ] = [mi1 , mi2 , · · · , min ]   (17)
+  (17) can be solved by linear fitting method. The diagonal
+  elements si can be obtained by linear fitting of the data in
+  row i of v and m. Notably, if the dictionary has not learned
+  the representation of the data’s mode, or the data is faulty,
+  there will be a large deviation in the fitting results, and then                    Fig. 4. Reconstruction errors of mode3 data calculated by dictionaries for
+                                                                                      representing different modes.
+  the constructed dictionary will produce a large reconstruction
+  error of the data.
+                                                                                      contribution to the representation of the data. Therefore, it
+     The weight selector achieves adaptive fusion of dedicated
+                                                                                      can be concluded that the data belongs to mode3. At the same
+  parameter spaces. Based on this, this article achieves accurate
+                                                                                      time, the reconstruction error R3 can continue to serve as the
+  mode-identification by measuring the representation contribu-
+                                                                                      basis for fault detection in next step.
+  tion of each parameter space. Firstly, when monitoring data x
+                                                                                         Additionally, it can be seen that the value between R2 and
+  arrives, the dictionary is constructed using the weight selector
+                                                                                      R3 are significantly different, which indicates that Th can be
+  according to (3):
+                                                                                      selected within a large range. As the maximum value Rtr of
+                             i
+                             X                                                        all the component control limits [Rtr1 , · · · , Rtrn , · · · ] is larger
+          Di = Ui S i Vi =          ∆U j ∆S j ∆V j , for i = 1, · · · , n      (18)   than the reconstruction error of most data of different modes,
+                              j=1                                                     therefore, it is recommended to selected a value slightly
+  where n denotes the total number of modes that the model                            larger than Rtr as the threshold Th, thus the accurate mode-
+  has already learned. Di denotes the dictionary for representing                     identification can be ensured. The component control limit
+  mode i, which uses only the information of the first i low-                         is used for fault detection, and the calculation of it will be
+  rank matrices. The weight selector S i also assigns weights                         introduced in detail in the next part.
+  only to the first i low-rank matrices. Secondly, the reconstruc-                       2) Fault Detection: Control limit typically require the
+  tion errors of x calculated by using each dictionary are as                         reconstruction errors of all training samples to calculate. In
+  follows:                                                                            real industrial processes where historical data is not available,
+                                                                                      control limit can only be updated using the training samples
+               Ri = kx − Di wk22 , x ∈ X t , for i = 1, · · · , n              (19)   from the current mode to adapt to the fault detection of
+  If the mode of monitoring data is t. Since the dictionaries                         present mode. However, if the model suffers catastrophic
+  D j , f or j < t have not learned the representation of                             forgetting, the reconstruction errors of historical modes data
+  mode t, the reconstruction errors will be very large. How-                          will far exceed the updated control limit, leading to a high
+  ever, when the data is reconstructed by dictionary Dt , the                         false alarm rate and severely impacting process monitoring
+  reconstruction error will significantly reduce compared with                        performance. In this article, a component control limit is
+  all previous reconstruction errors. Based on this, the mode of                      assigned to each mode, which can be calculated by using
+  the data can be identified when the reconstruction error reduces                    only the reconstruction errors of the training samples from
+  significantly.                                                                      the current mode. Compared to a single overall control limit,
+     Finally, mode can be identified by comparing the reconstruc-                     the component control limit has stronger specificity for fault
+  tion error with a custom threshold Th. When the reconstruction                      detection in specific mode. Based on the precise mode-
+  error is lower than the threshold for the first time, the mode                      identification, IRCDL utilizes component control limits for
+  of the data is determined, and the reconstruction error id is                       fault detection in different modes, significantly improving the
+  the mode of the data, that is:                                                      process monitoring performance.
+                                                                                         Taking the calculation of the component control limit of
+                  t = i, when Ri ≤ T h for the first time                      (20)   mode t as an example, firstly, for each sample in the training
+                                                                                      dataset of mode t, the weight selector is used to assign weights
+     For example, the reconstruction errors of mode3 data                             to the low-rank matrices according to (12) and construct
+  calculated by constructed dictionaries are shown in Fig. 4.                         dictionaries for representing mode t data:
+  Since the dictionary D1 and D2 are constructed without the
+  representation information of mode3, R1 , R2 far exceed the                                            Dti = Ut S it Vt , for i = 1, · · · , M            (21)
+  threshold. However, the dictionary D3 and D4 are constructed                        where the M denotes the total number of training samples.
+  with the representation information ∆U3 , ∆V3 of mode3, so                          Then, use dictionaries to reconstruct each sample and calculate
+  R3 , R4 are smaller than the threshold. Due to the significant                      the reconstruction errors:
+  decrease in R3 compared to R2 , and it falls below the threshold
+                                                                                                                     2
+  for the first time, indicating that ∆U3 , ∆V3 have the highest                            Rti = xit − Dti × wti 2 , for xit ∈ X t is mode tdata           (22)
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

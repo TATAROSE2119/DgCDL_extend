@@ -1,0 +1,813 @@
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                              1
+
+
+
+
+   Dual-guard Continual Dictionary Learning with
+     Adaptive Atom Replacement and Principal
+  Subspace Preservation for Incremental Multi-mode
+                Process Monitoring
+Youqing Wang, Senior Member, IEEE, Yan Pan, Tianxiang Zhao, Haopeng Yang, Yuchen Wang, Mingliang Cui,
+                           Xin Ma, Ling Wang, Jipeng Guo, Member, IEEE,
+
+
+
+   Abstract—To resolve the stability-plasticity dilemma and the               methods attempt to establish a unified global model covering
+implicit feature subspace drift in incremental multi-mode pro-                all operating conditions [10]–[13]. However, such strategies
+cess monitoring, this paper proposes a Dual-guard Contin-                     inevitably overlook the subtle distributional discrepancies be-
+ual Dictionary Learning (DgCDL) framework. Unlike existing
+methods that rely on element-wise constraints or experience                   tween modes, leading to reduced sensitivity in fault detection.
+replay, DgCDL introduces a synergistic hierarchical protection                Conversely, multi-model approaches construct independent
+mechanism. Microscopically, an Adaptive Atom Replacement                      monitoring models for each specific mode [14]–[16]. While
+(AAR) strategy utilizes a Singular Value Decomposition-based                  this improves local specificity, it suffers from a lack of
+Importance (IMP) metric to maximize knowledge capacity by                     knowledge sharing across modes and requires switching logic
+retaining salient historical atoms. Macroscopically, a Principal
+Subspace Preservation (PSP) regularization is imposed to lock                 that can be prone to errors during mode transitions.
+the global geometric orientation, solvable via a closed-form                     To facilitate knowledge interaction and structural coherence
+Sylvester equation. Furthermore, we design Normalized Mean                    across modes, advanced learning-based techniques have been
+Square Error (NMSE) and Principal Subspace Deviation (PSD)                    explored. For instance, Fu et al. [17] proposed a low-rank
+metrics to explicitly quantify atomic drift and subspace rotation.            multi-manifold embedding method to jointly capture the in-
+Extensive experiments on the Tennessee Eastman process and an
+industrial catalytic cracking unit verify that DgCDL effectively              dividuality and commonality of various modes, establishing
+mitigates catastrophic forgetting, yielding robust fault detection            a latent connection between them. Similarly, Peng et al.
+performance superior to state-of-the-art continual learning ap-               [18] introduced a dictionary learning framework integrating
+proaches.                                                                     locally preserved projection and Bayesian inference to handle
+   Index Terms—Multi-mode process monitoring, continual learn-                non-Gaussian distributions in multi-mode monitoring. Despite
+ing, catastrophic forgetting, principal subspace preservation,                their significant success, these methods predominantly operate
+adaptive atom replacement                                                     under a static assumption, presuming that all operating modes
+                                                                              are known a priori and the dataset is complete.
+                         I. I NTRODUCTION                                        However, in open and dynamic industrial environments, the
+                                                                              process is rarely static [19]. New operating modes typically
+
+P    Rocess monitoring is pivotal for ensuring the safety and
+     economic viability of modern industrial cyber-physical
+systems [1]–[5]. However, these systems are rarely static;
+                                                                              emerge incrementally in the form of streaming data streams.
+                                                                              This non-stationary nature demands that monitoring models be
+                                                                              dynamically updated to accommodate new process behaviors
+driven by fluctuating schedules, feedstock variations, and                    (Plasticity) while strictly preserving the capability to moni-
+load adjustments, they inherently exhibit complex multi-mode                  tor historical modes (Stability). Consequently, developing an
+behaviors. Consequently, process variables across different                   incremental learning framework that can evolve without catas-
+modes manifest distinct statistical distributions, rendering stan-            trophic forgetting has become a pressing research imperative.
+dard stationary monitoring assumptions invalid [6]–[8]. To                       To address this issue, Continual Learning (CL), also referred
+address this complexity, traditional multi-mode process moni-                 to as lifelong learning, has been introduced into process
+toring methods are generally categorized into two paradigms:                  monitoring, aiming to strike a balance between adapting to
+single-model and multi-model approaches [9]. Single-model                     new concepts (Plasticity) and retaining established knowledge
+                                                                              (Stability) [20], [21]. Existing continual process monitoring
+   Youqing Wang, Yan Pan, Tianxiang Zhao, Haopeng Yang, Yuchen Wang,
+Mingliang Cui, Xin Ma and Jipeng Guo are with the College of Infor-           approaches primarily seek to balance parameter updates with
+mation Science and Technology, Beijing University of Chemical Technol-        memory retention. One dominant category is based on Experi-
+ogy, Beijing 100029, China. E-mail: wang youqing@ieee.org, {2024200789,       ence Replay, which mixes a small subset of buffered samples
+tianxiangzhao, 2025200767, 2025200789, 2021400208, 2025500039, guo-
+jipeng}@buct.edu.cn                                                           from old modes when updating the model. Although intuitive,
+   Ling Wang is with the College of Information Science and Technology,       this approach is often impractical for storage-constrained
+Beijing University of Chemical Technology, Beijing 100029, China; also with   industrial edge devices, and the selection of replay samples
+the Department of Automation, Tsinghua University, Beijing 100084, China.
+E-mail: wangling@mail.tsinghua.edu.cn                                         can be biased. Another category relies on Regularization,
+   Corresponding author: Ling Wang and Jipeng Guo                             which mitigates forgetting by penalizing drastic changes in
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                    2
+
+
+
+key parameters.                                                    a low-dimensional feature subspace. Our investigation reveals
+   Continual learning enables the monitoring model to dynam-       that element-wise regularization fails to prevent the global
+ically adapt to new operating modes while maintaining stable       rotation of this subspace. We term this phenomenon ”implicit
+performance on all historical modes [22]. Huang et al. [9]         subspace drift.” Consequently, while a model may numeri-
+proposed the joint mode matching and similarity preserving         cally minimize reconstruction error on old tasks, its feature
+dictionary learning, updating the dictionary only with new         extraction mechanism may have physically shifted, severely
+mode and utilizing the model similarity preservation constraint    compromising its sensitivity to historical fault patterns. There-
+to ensure stable reconstruction ability of new dictionary for      fore, how to simultaneously achieve microscopic-level atom
+all historical modes. Chen et al. [7] propose a multi-modal        updates and macroscopic-level subspace locking during the
+process monitoring method based on element-aware lifelong          dictionary update process is an unresolved challenge currently
+dictionary learning (EaLDL). This method initially treats          facing incremental multimodal monitoring.
+dictionary elements as fundamental units and measures the             To address the implicit forgetting caused by subspace rota-
+overall importance of these elements from the perspective of       tion, this paper proposes a Dual-guard Continual Dictionary
+a multi-modal global learning process. Chen et al. [23] pro-       Learning (DgCDL) framework. DgCDL breaks the stability-
+posed a global information-based lifelong dictionary learning      plasticity deadlock through a synergistic hierarchical mech-
+(GILDL) approach to address the challenges of continuous           anism: At the micro-level, an SVD-based Adaptive Atom
+emergence of new operating modes and catastrophic forgetting       Replacement (AAR) strategy maximizes knowledge capacity
+for old modes in multi-condition industrial processes. These       by selectively retaining salient historical atoms; At the macro-
+two methods explore the characteristic changes of multimodal       level, a Principal Subspace Preservation (PSP) regulariza-
+data at both coarse-grained and fine-grained levels, and both      tion explicitly ”locks” the global geometric orientation via
+have achieved good results. Chen et al. [24] proposed a dual-      a closed-form Sylvester equation, ensuring structural rigidity
+memory continuous dictionary learning (DMCDL) method               during knowledge assimilation.
+for open-ended multi-operational processes, which designs a           The main contributions of this letter are summarized as
+dual-memory mechanism from both parameter and sample               follows:
+levels to preserve the monitoring ability for new and historical      1) The global contributions of atom and feature subspace
+modes. In addition to continual learning methods based on          in dictionary are measured according to its singular value
+improvements to conventional dictionary learning, many con-        decomposition. Then, adaptive atom replacement and principal
+tinual learning methods are also derived from improvements         feature subspace protection in dictionary updating coordinates
+to conventional PCA. Zhang et al. [25] selected principal          the robustness for historical modes and plasticity for the new
+component analysis (PCA) as the basic monitoring model             emerging mode from dual-guard levels.
+and developed an improved PCA algorithm suitable for multi-           2) The normalized mean square error and principal subspace
+process monitoring with continuous learning capabilities. They     deviation of dictionary updating are designed to evaluate the
+also introduced elastic weight consolidation (EWC) [26] to         continual monitoring ability in incremental multi-mode pro-
+mitigate the forgetting effect under continuous condition          cess from microscopic atomic drift and macroscopic subspace
+switching.Furthermore, to overcome the limitation of PCA-          rotation.
+EWC requiring data to follow a Gaussian distribution, a novel         3) The proposed DgCDL demonstrates significant superior-
+sparse PCA was presented [27], and synaptic intelligence (SI)      ity on the monitoring performance and continual monitoring
+was adopted to evaluate the parameter importance. Zhang et         ability in the simulated and real multi-mode industrial process.
+al. [21] introduces a quadratic loss term to penalize changes         The remainder of this paper is organized as follows. Sec-
+in mode-dependent parameters by employing the concept of           tion II introduces the preliminaries, including the problem
+intelligent synapses in PCA-based continual learning, where        formulation of incremental multi-mode process monitoring
+Modified Synaptic Intelligence (MSI) is proposed to estimate       and the geometric analysis of subspace drift in dictionary
+the importance of the parameters.To address the limitations        learning. Section III details the proposed DgCDL framework,
+of these methods, which largely ignore the nonlinear relation-     explaining the dual protection mechanism and the online
+ships between data, Zhang et al. [28] proposed a nonlinear         monitoring process. Section IV presents extensive experiments
+sparse DiPCA (NSDiPCA) algorithm for monitoring a single           on a numerical simulation, the Tennessee Eastman benchmark
+nonlinear dynamic mode. In this algorithm, the data is mapped      process, and an industrial fluid catalytic cracking unit to
+to a high-dimensional feature space, and a regularization term     validate the effectiveness and robustness of the proposed
+is introduced to avoid potential overfitting problems.             method. Finally, section V draws the conclusions.
+   Although the methods mentioned above have made some
+progress, they often overlook a crucial geometric property in                           II. P RELIMINARIES
+dictionary learning-based monitoring frameworks: the struc-
+tural stability of the feature subspace. Dictionary learning not   A. Incremental Multi-mode Process Description
+only learns the specific values of the atoms, but more impor-        Consider a dynamic industrial process that operates under
+tantly, it spans a low-dimensional feature subspace through        multiple modes, which emerge sequentially over time. Let
+the combination of these atoms. A critical limitation in these     Y = {Y1 , Y2 , . . . , YM } denote the stream of process data,
+frameworks is the neglect of the geometric structural stability.   where Ym ∈ Rp×Nm represents the data matrix collected
+Dictionary learning does not merely learn atom values; it spans    during the m-th operating mode, with p variables and Nm
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                                  3
+
+
+
+samples1. In an incremental learning scenario, data streams
+arrive sequentially. Upon the arrival of the m-th mode Ym ,
+access to historical datasets {Y1 , . . . , Ym−1 } is restricted due
+to storage or privacy constraints. The objective is to update the
+monitoring model to a new state D̃m utilizing only the current
+observations Ym and the inherited knowledge embedded in the
+prior dictionary D̃m−1 , ensuring performance on the current
+mode without compromising the reconstruction capability for
+historical modes.
+
+B. Dictionary Learning and K-SVD
+  Dictionary learning aims to find an over-complete dictionary
+D ∈ Rp×K (K > p) and a sparse coding matrix X ∈ RK×N ,
+such that the input signal Y can be sparsely represented
+as a linear combination of dictionary atoms. The standard
+optimization problem is formulated as follows:
+           min ∥Y − DX∥2F         s.t.   ∀n, ∥xn ∥0 ≤ s         (1)
+           D,X
+
+where ∥ · ∥F denotes the Frobenius norm, xn is the n-th
+column of X, ∥ · ∥0 counts the non-zero entries, and s is the
+sparsity constraint level. The K-SVD algorithm is a widely             Fig. 1. Flowchart of the continuous learning process of the DgCDL method.
+used iterative method to solve Eq. (1). It alternates between          The offline modeling flowchart of DgCDL. Note that Dm represents the
+                                                                                                                               (0)
+two steps:                                                             temporary dictionary learned from the current mode, Dm is the initialized
+                                                                       dictionary after atom replacement, and D̃m denotes the final updated dictio-
+   1) Sparse Coding: Fixing D, update X using Orthogonal               nary after principal subspace preservation.
+Matching Pursuit (OMP).
+   2) Dictionary Update: Fixing X, update each atom dk and
+its corresponding non-zero coefficients in X sequentially to           representational nuances. 2) Macroscopic Subspace Rota-
+minimize the residual error via SVD. While K-SVD proves                tion: The principal subspace spanned by U rotates. Since
+effective for static batch learning, its direct application to         this subspace represents the invariant physical constraints,
+incremental streams is problematic. Even when initialized with         its drastic rotation signifies a fundamental loss of historical
+Dm−1 , the algorithm tends to overfit the atoms to the current         structural knowledge, even if reconstruction error remains low.
+distribution Ym . This results in an unconstrained rotation            This insight motivates our gual-guard strategy: preserving key
+of the dictionary atoms, obliterating the learned structures           atoms to handle microscopic drift, and locking the principal
+of previous modes—a phenomenon known as catastrophic                   directions to prevent macroscopic rotation.
+forgetting.
+                                                                                 III. T HE P ROPOSED D G CDL F RAMEWORK
+C. Geometric Interpretation of SVD for Subspace Analysis
+                                                                          The proposed Dual-guard Continual Dictionary Learning
+   To address the forgetting problem, we must analyze the              (DgCDL) framework is designed to address the stability-
+geometric properties of the dictionary beyond its individual           plasticity dilemma in incremental process monitoring. As
+atoms. Applying Singular Value Decomposition (SVD) to a                illustrated in Fig. 1, the framework transforms the inherited
+learned dictionary D yields:                                           optimal dictionary D̃m−1 (from the previous mode) into the
+                                    p
+                                    X                                  updated model D̃m (for the current mode Ym ) through a syn-
+                  D = UΣVT =               ui σi viT            (2)    ergistic two-stage mechanism: Micro-level Guard (Adaptive
+                                     i=1                               Atom Replacement, AAR) and Macro-level Guard (Principal
+where U = [u1 , . . . , up ] ∈ Rp×p is the left singular matrix,       Subspace Preservation, PSP).
+Σ = diag(σ1 , . . . , σp ) contains singular values in descending
+order, and V ∈ RK×p is the right singular matrix. This                 A. Micro-level: IMP-based Adaptive Atom Replacement
+decomposition provides a pivotal geometric perspective for
+process monitoring. The left singular vectors U constitute an             In classic dictionary learning, the redundant dictionary
+orthogonal basis spanning the feature space. Specifically, the         serves as a fundamental representation basis for observable
+vectors corresponding to the largest singular values define the        data, where each dictionary atom contributes differently, some
+Principal Subspace, which encapsulates the intrinsic governing         playing a dominant role while others remain less relevant. For
+mechanisms of the process. Critically, we posit that forgetting        any dictionary D ∈ Rp×K from various phases, its SVD is as
+manifests in two distinct dimensions: 1) Microscopic Atom              follows
+Drift: The individual atom values dj change, altering local                            D = [d1 , · · · , dK ] = UΣVT               (3)
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                     4
+
+
+
+                                                                    where Dm = Um Σm Vm is the SVD of initial dictionary
+                                                                    Dm , and σi is the non-zero singular value. The r∗ left
+                                                                    singular vectors Um,lock = Um (:, 1 : r∗ ) are selected as the
+                                                                    principal subspace direction, where r∗ is the smallest r such
+                                                                    that E(r) ≥ 0.9. Thus, the projection operator Pm,lock =
+                                                                    Um,lock UTm,lock is constructed to achieve principal subspace
+                                                                    preservation by introducing a regularization term. When fine-
+                                                                    tuning the dictionary, penalizing the changes in principal
+Fig. 2. The three stages of the atom replacement process.
+                                                                    subspace direction and explicitly “locking” this part could
+                                                                    promote monitoring model to retain new knowledge. Then, the
+                                                                    fine-tuning problem for dictionary updating of current mode
+where the left singular matrix U describes a set of orthogonal      is as follows
+bases in the observable space, the diagonal singular values           min ∥Ym − Dm Xm ∥2F + λ∥Pm,lock (Dm − D(0) 2
+                                                                                                             m )∥F               (7)
+matrix Σ quantifies the reconstruction ability of each basis to        Dm
+original dictionary energy, and each row vector in the right        where λ is a non-negative regularized parameter. It can be
+singular matrix V ∈ Rk×k measures the correlation between           solved by taking the derivative of Dm and making it equal to
+dictionary atom and basis. In fact, the SVD provides another        0, i.e.,
+representation form for dictionary atom, i.e.,
+                                                                    λPTlock Plock Dm +Dm Xm XTm = λPTlock Plock D(0)  m +Ym Xm
+                                                                                                                                   T
+
+                           T                                                                                                      (8)
+                   dj = UΣVj,: , j = 1, · · · , k            (4)
+                                                                    Then, solving this Sylvester equation yields a closed-form
+This indicates that each atom dj is a linear combination of all     solution, denoted as D̃m . This closed-form solution ensures
+bases in left singular matrix U and the representation coeffi-      that the final fine-tuned dictionary D̃m mathematically satisfies
+cient vector is wj = ΣVj,:T
+                            . In this weight vector, the singular   the geometric constraints of the historical subspace while
+value σi reflects the contribution degree of the corresponding      optimally reconstructing the new data Ym .
+basis ui to the dictionary reconstruction from global aspect.          During the principal subspace direction preservation op-
+The Vj,: indicates how much the each significant direction          eration, the changes in the principal subspace are shown
+ui contributes to atom dj from local atom aspect. Hence, the        in the Fig. 3. This figure intuitively illustrates the geomet-
+importance evaluation metric of atom is defined:                    ric evolution trajectory of the feature subspace during the
+                                                                    incremental learning process, revealing the physical mech-
+                                   k
+                                   X                                anism by which DgCDL suppresses catastrophic forgetting.
+                        IMPj =           σi |Vj,i |          (5)    As shown in Fig. 3(a), the green plane (Dm ref) represents
+                                   i=1
+                                                                    the reference subspace obtained by independently training
+The IMP metric reflects the energy importance of atom dj in         only with the current new modality data. Its normal vector
+overall dictionary. All atoms are ranked by their IMP scores,       undergoes a drastic rotation relative to the blue historical
+after which the top atoms are chosen as dominant atoms until        subspace (Dm−1 ), indicating a significant difference between
+their cumulative energy reaches 90% of the overall energy, and      the dictionary atoms of the new mode and the atoms of the old
+the rest as redundant atoms. For current mode Ym , its optimal      mode. Fig. 3(b) shows that after atom replacement, the feature
+                                                                                                              (0)
+dictionary Dm and corresponding sparse representation Xm            plane of the orange dictionary atoms (Dm ) begins to approach
+could be obtained by K-SVD on problem (1) with Y = Ym .             the feature space of the new mode, but a drift occurs compared
+Hence, according to IMP score of atom in Dm−1 and Dm ,              to the blue historical subspace (Dm−1 ). Fig. 3(c) confirms
+the dominant atoms in initial Dm is injected into Dm−1 by           that the final purple dictionary feature plane (D̃m ) formed
+replacing its redundant atoms, resulting in a comprehensive         after principal subspace preservation maintains approximate
+              (0)
+dictionary Dm that balances both historical and current modes       consistency with the new mode plane. Fig. 3(d) shows the
+and could alleviate the catastrophic forgetting from atom level.    changes in the dictionary subspace. By collaborative atom
+The three stages of the atom replacement process is shown in        replacement and principal subspace preservation, the proposed
+Fig. 2.                                                             DgCDL not only satisfies the new mode but also maintains the
+                                                                    important information of the historical modes.
+                                                                       the offline modeling phase of proposed DgCDL is summa-
+B. Macro-level: Principal Subspace Preservation via Regular-
+                                                                    rized in Algorithm 1.
+ization
+   To improve the adaptability to the current mode Ym ,             C. Online Monitoring Procedure
+the principal subspace direction of original dictionary Dm
+                                                                       Upon the completion of the incremental learning phase,
+should be preserved, maximizing the primary energy retention.
+                                                                    the final comprehensive dictionary DM , which integrates
+First, the cumulative energy profile of subspace direction is
+                                                                    knowledge from all historical and current modes, is deployed
+examined as follows
+                   Pr                                               for process monitoring. The monitoring procedure consists
+                           2
+                      i=1 σi                                        of two sequential phases: offline calibration for control limit
+         E(r) = Pmin(p,k)        , r = 1, · · · , min(p, k) (6)
+                             σi2                                    determination and online fault detection.
+                    i=1
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                                     5
+
+
+
+                                                                                     to estimate the probability density function (PDF) of the recon-
+                                                                                     struction errors from the normal training data. Let {Ri }N  m
+                                                                                                                                               i=1 be
+                                                                                     the reconstruction errors of the normal samples in the current
+                                                                                     mode. The probability density function is estimated as:
+                                                                                                                    Nm                   
+                                                                                                                1   X            x − Ri
+                                                                                                    fˆ(x) =              K                      (11)
+                                                                                                              Nm h i=1             h
+
+                                                                                     where K(·) is the kernel function (typically Gaussian) and h
+(a) Differences in subspace between       (b) Illustration of subspace drift         is the bandwidth. The control limit JR is then determined as
+the old and new models                                                               the (1 − α)-th quantile of the estimated distribution, where α
+                                                                                     is the significance level (e.g., 0.01):
+                                                                                                          Z JR
+                                                                                                                fˆ(x)dx = 1 − α                (12)
+                                                                                                           −∞
+
+                                                                                     For the online test sample ynew , the monitoring decision
+                                                                                     follows the rule:
+                                                                                                           (
+                                                                                                             Normal, if Rnew ≤ JR
+                                                                                                  Status =                                (13)
+                                                                                                             Faulty, otherwise
+ (c) Final state via subspace preserva-    (d) Global geometric evolution
+ tion                                                                                If Rnew exceeds the control limit JR consecutively for a
+                                                                                     specified time window, an alarm is triggered to indicate the
+Fig. 3. Principal subspace direction preservation.
+                                                                                     occurrence of a fault.
+Algorithm 1 The offline training phase of the proposed
+DgCDL.
+ 1: Input:        Incremental  multi-mode     process     data                                             IV. EXPERIMENTS
+    {Y1 , · · · , YM }.                                                                 To comprehensively evaluate the effectiveness, robustness,
+ 2: Initialization: Obtain D1 and X1 by solving Eq. (1) with                         and anti-forgetting capability of the proposed DgCDL frame-
+    Y1 .                                                                             work, systematic experiments were conducted on three hierar-
+ 3: for m = 2 to M do                                                                chical datasets: a numerical simulation, the standard Tennessee
+ 4:   Obtain Dm and Xm by solving Eq. (1) with Ym .                                  Eastman (TE) benchmark process, and a complex real-world
+ 5:   Calculate IMP metric of each atom in D̃m−1 and Dm                              industrial catalytic cracking process. In the comparative study,
+      by (5).                                                                        we selected four state-of-the-art methods as baselines, which
+ 6:   Replace the unimportant atoms in D̃m−1 with the                                were specifically chosen to represent distinct paradigms in
+                                        (0)
+      dominant atoms in Dm to get Dm .                                               incremental learning: 1) DMCDL [24], representing replay-
+ 7:   Fine-tune dictionary by solving Eq. (7) to obtain final                        based methods that utilize dual memory to store historical
+      D̃m .                                                                          samples; 2) EaLDL [7], representing fine-grained plasticity
+ 8: end for                                                                          methods that update the dictionary at the element level; 3)
+ 9: Calculate the reconstruction error and control limit JR .                        GILDL [23], representing coarse-grained stability methods
+10: Output: Comprehensive dictionary DM (D̃m , when m =                              based on global information constraints; and 4) MNSDIPCA
+    M ) and control limit JR .                                                       [28], a representative PCA-based variant for non-stationary
+                                                                                     processes. Additionally, ablation studies were conducted on
+                                                                                     the simulation and TE datasets to verify the necessity of the
+                                                                                     dual-guard mechanism. The performance was quantified using
+                                                                                     the Fault Detection Rate (FDR) and False Alarm Rate (FAR)
+    xnew = arg min ∥ynew − DM x∥22                   s.t.   ∥x∥0 ≤ s           (9)   for monitoring accuracy, alongside the proposed Normalized
+                     x
+                                                                                     Mean Square Error (NMSE) and Principal Subspace Devia-
+The monitoring statistic is defined as the Reconstruction Error                      tion (PSD) to specifically assess the degree of catastrophic
+(R), which measures the discrepancy between the original sam-                        forgetting.
+ple and its dictionary approximation. A higher R indicates that
+the sample cannot be well-represented by the learned normal
+patterns (dictionary atoms), signifying a potential anomaly.                         A. Performance Evaluation Metrics
+The statistic is calculated as:
+                                                                                       To provide a holistic assessment of the proposed method, we
+                   Rnew = ∥ynew − DM xnew ∥22                             (10)       employ two categories of metrics: standard statistics for online
+                                                                                     monitoring performance, and specific metrics designed to
+To determine the threshold for fault detection, we employ                            quantify the degree of catastrophic forgetting in the dictionary
+Kernel Density Estimation (KDE), a non-parametric method,                            update process.
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                       6
+
+
+
+   1) FDR and FAR: Following standard process monitoring               The numerical process follows a linear mixing model de-
+protocols, the Fault Detection Rate (FDR) and False Alarm           fined as:
+Rate (FAR) are used to evaluate the accuracy of the model in                      y = As + e, e ∼ N (0, 0.01)             (18)
+identifying anomalies. The definitions of FDR and FAR are
+as follows:                                                         where y ∈ R8 denotes the observed variables, and A ∈ R8×3
+                                                                    is the mixing matrix. The source vector s = [s1 , s2 , s3 ]T
+                                  TP
+              FDR =                                    (14)         contains three independent components following different
+                      total count of faulty data                    distributions: s1 ∼ N (0, 1), s2 ∼ U(−1, 1), and s3 ∼
+                                   FP                               N (0, 1).To simulate the incremental nature of industrial pro-
+              FAR =                                       (15)      cesses, 5 sequential operating modes were generated. The
+                       total count of normal data
+                                                                    mode transitions were simulated by randomly sampling the
+where TP denotes the number of correctly detected faulty
+                                                                    mixing matrix A and the source vector s to create distinct data
+samples, and FP denotes the number of normal samples
+                                                                    distributions. For each mode, 1,000 samples were generated
+misclassified as faulty data.
+                                                                    as the training set for incremental learning. Another 1,000
+   2) NMSE and PSD: Standard metrics like FDR only reflect
+                                                                    samples were generated as the test set. In the test set of each
+the current state of the model but fail to explicitly measure
+                                                                    mode, the last 500 observations were introduced with a bias
+how much historical knowledge has been lost during updates.
+                                                                    fault by adding a constant offset (+0.5) to the 3rd variable of
+To address this, we define two novel metrics, Normalized
+                                                                    y.
+Mean Square Error (NMSE) and Principal Subspace Deviation
+                                                                       To verify the necessity of combining adaptive atom replace-
+(PSD), which correspond to the microscopic and macroscopic
+                                                                    ment (AAR) and principal subspace preservation (PSP), we
+levels of our dual-guard framework, respectively.
+                                                                    not only compared DgCDL with the chosen contrast method,
+   The NMSE measures the quantitative drift of dictionary
+                                                                    but also compared the complete DgCDL model with three
+atoms at the element level. It is calculated as the normalized
+                                                                    simplified variants: w/o Both, w/o PSP, and w/o AAR. The
+squared difference between the updated dictionary D̃m and
+                                                                    performance of these methods on the NMSD and PSD metrics
+the previous dictionary D̃m−1 .
+                                                                    is shown in Table I.
+                         p   k
+                 1 X X (D̃m,ij − D̃m−1,ij )2
+         NMSE =                                             (16)                              TABLE I
+                pk i=1 j=1 (D̃m−1,ij )2                                 C OMPARISON OF NMSE AND PSD ON N UMERICAL S IMULATION
+
+where D̃m,ij is the (i, j)-th entry of the dictionary at mode m.    Method                      NMSE                       PSD (◦ )
+A lower NMSE indicates that the atom values have not drifted        w/o Both                     13.81                       0.79
+significantly, implying less forgetting of historical patterns at   w/o PSP                       5.64                       0.30
+the microscopic level.                                              w/o AAR                      21.59                       0.36
+                                                                    DgCDL                         3.42                       0.23
+   To strictly evaluate the geometric adaptability of the learned   EaLDL                        47.10                       6.46
+model to evolving process dynamics, we propose the Principal        GILDL                        24.22                       5.71
+                                                                    DMCDL                        20.84                       2.19
+Subspace Deviation (PSD) metric. Since the true underlying
+manifold of industrial data is often unknown, we establish
+a data-driven benchmark by training a reference dictionary,            As observed in the Table I, DgCDL achieves the lowest Av-
+denoted as Dm , using standard K-SVD independently on the           erage NMSE (3.42) and Average PSD (0.23◦ ), outperforming
+current mode’s training data Ym . This reference represents the     both the ablation variants and the state-of-the-art methods. The
+optimal plasticity subspace for the current operating condition.    w/o Both yields a high NMSE (13.81), confirming severe for-
+The PSD is formally defined as the maximum principal angle          getting. Removing the adaptive atom replacement (w/o AAR)
+between the orthogonal basis vectors spanning the subspace          causes a drastic increase in NMSE (21.59), validating the role
+of the final updated dictionary D̃m and that of the reference       of atom replacement in retaining specific memory. Removing
+Dm , calculated as                                                  the principal subspace preservation (w/o PSP) leads to a slight
+                                                                    increase in PSD compared to the full model, showing that
+               PSD = arccos(σmin (UTnew Ũm ))              (17)    subspace preservation further refines the geometric alignment.
+Consequently, a lower PSD value indicates that the updated          Competitors like EaLDL and GILDL exhibit significantly
+dictionary has successfully rotated to align with the dominant      higher PSD values (6.46◦ and 5.71◦ ), indicating ”structural
+feature directions of the new mode, demonstrating high adapt-       rigidity” where they fail to rotate sufficiently to match the
+ability, whereas a higher PSD suggests geometric rigidity or        reference Dm . DgCDL’s minimal PSD proves it possesses
+”structural lag” caused by excessive historical constraints.        superior geometric adaptability, while its lowest NMSE con-
+                                                                    firms robust historical memory. The monitoring results of these
+                                                                    methods are shown in Fig. 4. As can be seen from Fig. 4,
+B. Numerical Simulation                                             MNSDIPCA yields the lowest FDR (88.52%). As a static
+   To quantitatively verify the effectiveness of the proposed       PCA-based variant, it fails to promptly track the non-stationary
+DgCDL and strictly analyze the contribution of each guard           variations of the mode switching process, leading to significant
+mechanism, we designed a controllable numerical experiment          missed detections in the final mode. GILDL exhibits the
+involving a multi-mode process with evolving distributions.         highest FAR (1.16%) and a relatively low FDR (94.28%). This
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                                 7
+
+
+
+
+             (a) EaLDL                             (b) GILDL                             (c) DMCDL                       (d) MNSDIPCA
+
+
+
+
+        (e) DgCDL w/o Both                    (f) DgCDL w/o AAR                      (g) DgCDL w/o PSP                     (h) DgCDL
+
+Fig. 4. Monitoring performance across different methods and ablation variants on numerical simulation.
+
+
+
+correlates with its high PSD (geometric rigidity) observed in                                              TABLE II
+Table I; the overly strong global constraint prevents the model                           T HREE O PERATION M ODES OF THE TE P ROCESS
+from sufficiently rotating to fit the new normal data distri-
+                                                                              Mode            G/H Mass Ratio         Production (kg/h)
+bution, thereby misclassifying normal samples as anomalies.
+                                                                                1                   50/50            7038-kg/h G and 7038-kg/h H
+DMCDL shows improved performance but still incurs a 1.00%                       2                   10/90            1408-kg/h G and 12669-kg/h H
+FAR and misses approximately 2% of faults (FDR = 97.88%),                       3                   90/10            10000-kg/h G and 1111-kg/h H
+indicating that the replay-based strategy is sensitive to the
+quality of stored samples. While w/o AAR and w/o PSP
+achieve 100% FDR, they suffer from higher false alarm                         compared methods, DgCDL establishes the most robust and
+rates (1.00% and 0.80%, respectively). The baseline w/o Both                  accurate monitoring boundary. MNSDIPCA performed the
+achieves a low FAR (0.56%) due to its unconstrained adap-                     worst, with an average FDR of only 53.39% and a high FAR
+tation to new data, but this comes at the cost of detection                   of 1.15%. This significant difference highlights the inability
+sensitivity (FDR drops to 99.84%), indicating a slight loss in                of traditional static monitoring methods to adapt to feature
+distinguishing subtle fault features. The full DgCDL method                   drift in multimodal TE processes. GILDL had an average FDR
+achieves a perfect 100% FDR while maintaining a remarkably                    of 67.84%, significantly lower than DgCDL. This indicates
+low FAR of 0.76%. It outperforms the single-guard variants                    that while global geometric constraints improve stability, they
+(w/o AAR and w/o PSP) in terms of reducing false alarms.                      may be too rigid for the complex high-dimensional changes
+This demonstrates that the dual-guard mechanism constructs                    in TE processes, limiting the model’s flexibility in capturing
+a more precise and robust normal monitoring boundary than                     subtle fault features in new modes. DMCDL’s performance
+any individual component or competitor.                                       was closest to DgCDL, but its average FAR was 0.6%. This
+                                                                              suggests that while replay strategies are effective for memory
+C. Tennessee Eastman (TE) Process                                             retention, DgCDL’s dual protection mechanism provides a
+   To further validate the generalization capability and ro-                  better compromise, achieving the same high sensitivity without
+bustness of DgCDL in complex industrial environments, we                      triggering false alarms. For the smiling version of DgCDL, a
+conducted experiments on the Tennessee Eastman (TE) bench-                    simple incremental update yields an FDR of 69.19%. While
+mark process. The TE process simulates a realistic chemical                   acceptable, this is surpassed by the full model, confirming
+production system consisting of five major units: a reactor,                  that unconstrained plasticity is not optimal. Neither AAR nor
+a condenser, a compressor, a stripper, and a separator. We                    PSP operations result in a lower detection accuracy than the
+designed a dynamic multi-scenario setting that includes three                 full DgCDL (70.31%). This empirically validates that the
+sequential operating modes driven by different production                     ”dual protection” strategy is not redundant. Notably, DgCDL
+strategies, with the specific strategies shown in Table II. For               maintains consistent high performance across Modes 1, 2,
+each mode, 2,000 normal samples were collected to perform                     and 3. For example, in fault 10, DgCDL maintains a high
+incremental model updates. We evaluated all 21 standard                       detection rate (88.60% to 81.40% to 95.60%) as the process
+fault types for every mode. Each test set consists of 1,200                   evolves. In contrast, MNSDIPCA’s detection rate fluctuates
+samples, where the process operates normally for the first 200                wildly (16.10% to 21.20% to 67.70%), further demonstrating
+simulation steps, and the specific fault is introduced at the                 the necessity of the proposed adaptive mechanism for non-
+200th sampling instant. The detection results of the various                  stationary industrial processes. To evaluate the intrinsic evo-
+methods are shown in Table 2.                                                 lution of the learned dictionary, we used NMSE (Memory)
+   As can be seen from the table, the proposed DgCDL method                   and PSD (Adaptability) metrics, detailed in Table IV. The
+achieves the highest average FDR (70.31%) and perfect av-                     high PSDs of EaLDL (6.46◦ ) and GILDL (5.71◦ ) demonstrate
+erage FAR (0.00%). Considering the extreme difficulty in                      significant “structural lag” due to strict constraints. Even
+detecting certain faults in the TE process (e.g., faults 3,                   the playback-based DMCDL (2.19◦ ) failed to fully adapt
+9, and 15), this performance indicates that among all the                     to new patterns. In contrast, DgCDL achieved the lowest
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                                8
+
+
+
+
+                                                                  TABLE III
+                                           M ONITORING R ESULTS FOR A LL 21 FAULTS ACROSS 3 M ODES .
+
+Fault ID   Mode     DgCDL          w/o AAR           w/o PSP         w/o Both         GILDL           EaLDL         MNSDIPCA         DMCDL
+                  FDR      FAR    FDR       FAR    FDR      FAR    FDR      FAR    FDR      FAR    FDR      FAR    FDR      FAR    FDR      FAR
+           M1     99.20    0.00   99.10     0.00   99.10    0.00   99.10    0.00   98.90    0.00   98.90    0.00   98.50    0.00   99.10    0.00
+   1       M2     98.90    0.00   99.00     0.00   99.00    0.00   99.00    0.00   98.80    0.00   99.00    0.00   97.90    1.50   99.00    0.00
+           M3     99.10    0.00   99.10     0.00   99.10    0.50   99.10    0.00   99.00    0.00   99.10    0.00   97.60    3.50   99.20    2.00
+           M1     96.60    0.00   95.80     0.00   96.50    0.00   96.20    0.00   95.60    0.00   95.90    0.00   96.60    0.00   96.00    0.00
+   2       M2     97.50    0.00   97.50     0.00   97.60    0.00   97.60    0.00   97.40    0.00   97.50    0.00   97.00    0.50   97.60    0.00
+           M3     93.80    0.00   93.50     0.00   94.20    0.50   93.70    0.00   91.60    0.00   93.50    0.00   76.80    2.50   93.40    2.00
+           M1      3.60    0.00    1.00     0.00    1.10    0.00    1.10    0.00    0.30    0.00    2.30    0.00    0.70    0.00    0.90    0.00
+   3       M2      0.70    0.00    0.10     0.00    0.30    0.00    0.10    0.00    0.30    0.00    0.50    0.00    0.80    0.50    0.70    0.00
+           M3     12.30    0.00    3.30     0.00    3.40    0.50    4.10    0.00    1.20    0.00   11.50    0.00    5.90    2.50   10.60    2.00
+           M1     99.90    0.00   99.90     0.00   99.90    0.00   99.90    0.00   99.90    0.00   99.90    0.00   33.30    0.00   99.90    0.00
+   4       M2     99.90    0.00   99.90     0.00   99.90    0.00   99.90    0.00   99.90    0.00   99.90    0.00    3.90    0.50   99.90    0.00
+           M3     99.90    0.00   99.90     0.00   99.90    0.50   99.90    0.00   99.90    0.00   99.90    0.00   35.80    2.50   99.90    2.00
+           M1      7.30    0.00    4.60     0.00    4.80    0.00    3.60    0.00    0.60    0.00    3.20    0.00    0.50    0.00    1.20    0.00
+   5       M2      8.20    0.00    4.10     0.00    4.20    0.00    3.80    0.00    2.10    0.00    5.90    0.00    0.80    0.50   13.50    0.00
+           M3     99.90    0.00   99.90     0.00   99.90    0.50   99.90    0.00   99.90    0.00   99.90    0.00   99.80    2.50   99.90    2.00
+           M1     100.00   0.00   100.00    0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   0.00
+   6       M2     100.00   0.00   100.00    0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   1.50   100.00   0.00
+           M3     100.00   0.00   100.00    0.00   100.00   0.50   100.00   0.00   100.00   0.00   100.00   0.00   100.00   3.50   100.00   2.00
+           M1     100.00   0.00   100.00    0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   0.00
+   7       M2     100.00   0.00   100.00    0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   0.00   100.00   1.50   100.00   0.00
+           M3     100.00   0.00   100.00    0.00   100.00   0.50   100.00   0.00   100.00   0.00   100.00   0.00   100.00   3.50   100.00   2.00
+           M1     89.60    0.00   89.20     0.00   89.20    0.00   89.40    0.00   87.70    0.00   88.90    0.00   86.00    0.00   89.50    0.00
+   8       M2     96.40    0.00   96.30     0.00   96.30    0.00   96.10    0.00   95.30    0.00   96.40    0.00   95.70    0.50   96.20    0.00
+           M3     95.90    0.00   96.00     0.00   96.00    0.50   96.00    0.00   95.80    0.00   96.30    0.00   93.50    2.50   96.20    2.00
+           M1      9.90    0.00    5.90     0.00    5.50    0.00    6.00    0.00    2.00    0.00    4.90    0.00    0.70    0.00    7.40    0.00
+   9       M2      0.60    0.00    0.20     0.00    0.10    0.00    0.20    0.00    0.30    0.00    1.10    0.00    1.00    0.50    2.20    0.00
+           M3     22.20    0.00   15.40     0.00   14.80    0.50   15.60    0.00    5.10    0.00   23.10    0.00    7.50    2.50   21.70    2.00
+           M1     88.60    0.00   87.10     0.00   86.90    0.00   86.50    0.00   80.90    0.00   84.40    0.00   16.10    0.00   86.00    0.00
+  10       M2     81.40    0.00   79.00     0.00   79.00    0.00   78.50    0.00   79.00    0.00   84.00    0.00   21.20    0.50   88.10    0.00
+           M3     95.60    0.00   95.50     0.00   94.90    0.50   94.90    0.00   93.90    0.00   95.00    0.00   67.70    2.50   95.80    2.00
+           M1     96.40    0.00   96.40     0.00   96.40    0.00   96.20    0.00   95.90    0.00   95.90    0.00   53.70    0.00   96.10    0.00
+  11       M2     94.70    0.00   94.30     0.00   94.60    0.00   94.50    0.00   92.30    0.00   94.10    0.00   37.40    0.50   96.00    0.00
+           M3     98.30    0.00   97.80     0.00   97.90    0.50   97.80    0.00   96.80    0.00   98.20    0.00   64.70    2.50   97.00    2.00
+           M1     48.70    0.00   45.00     0.00   44.10    0.00   44.30    0.00   32.80    0.00   37.00    0.00    8.00    0.00   41.70    0.00
+  12       M2     59.40    0.00   60.00     0.00   59.20    0.00   59.50    0.00   54.80    0.00   58.20    0.00   11.00    0.50   66.80    0.00
+           M3     98.60    0.00   98.60     0.00   98.60    0.50   98.60    0.00   98.60    0.00   98.60    0.00   96.80    2.50   98.60    2.00
+           M1     96.80    0.00   96.90     0.00   97.00    0.00   96.70    0.00   96.80    0.00   97.00    0.00   96.20    0.00   96.50    0.00
+  13       M2     96.30    0.00   96.20     0.00   96.30    0.00   96.20    0.00   96.00    0.00   96.30    0.00   95.60    1.50   96.20    0.00
+           M3     95.20    0.00   95.40     0.00   95.40    0.50   95.10    0.00   94.30    0.00   95.00    0.00   94.10    3.00   95.40    2.00
+           M1     99.40    0.00   99.40     0.00   99.40    0.00   99.40    0.00   99.40    0.00   99.50    0.00   22.60    0.00   99.40    0.00
+  14       M2     99.60    0.00   99.60     0.00   99.50    0.00   99.50    0.00   99.40    0.00   99.60    0.00   59.70    0.50   99.60    0.00
+           M3     96.00    0.00   95.80     0.00   95.90    0.50   95.70    0.00   95.20    0.00   96.10    0.00   25.80    2.50   95.70    2.00
+           M1      5.30    0.00    1.70     0.00    1.70    0.00    1.40    0.00    0.40    0.00    1.50    0.00    1.40    0.00    1.40    0.00
+  15       M2      8.30    0.00    5.10     0.00    5.30    0.00    4.40    0.00    3.30    0.00    8.00    0.00    1.30    0.50   11.10    0.00
+           M3      5.30    0.00    2.60     0.00    2.30    0.50    2.10    0.00    0.70    0.00    3.50    0.00    7.00    2.50    4.20    2.00
+           M1      0.80    0.00    0.80     0.00    1.10    0.00    0.90    0.00    0.30    0.00    0.90    0.00    1.00    0.00    0.10    0.00
+  16       M2      0.50    0.00    0.00     0.00    0.10    0.00    0.00    0.00    0.00    0.00    1.00    0.00    0.80    0.50    1.60    0.00
+           M3     10.50    0.00    5.50     0.00    5.00    0.50    5.40    0.00    1.20    0.00    7.30    0.00    4.40    2.50    9.30    2.00
+           M1     97.50    0.00   97.10     0.00   97.10    0.00   97.30    0.00   97.10    0.00   97.50    0.00   83.30    0.00   96.70    0.00
+  17       M2     96.90    0.00   96.90     0.00   96.90    0.00   96.90    0.00   96.00    0.00   97.00    0.00   75.90    0.50   97.00    0.00
+           M3     96.30    0.00   96.20     0.00   96.10    0.50   96.20    0.00   96.10    0.00   96.20    0.00   79.80    3.50   96.20    2.00
+           M1     74.00    0.00   72.80     0.00   72.00    0.00   73.00    0.00   67.60    0.00   72.90    0.00   42.70    0.00   71.30    0.00
+  18       M2     80.60    0.00   78.10     0.00   78.10    0.00   77.40    0.00   76.20    0.00   79.90    0.00   54.20    0.50   83.50    0.00
+           M3     89.90    0.00   90.30     0.00   90.00    0.50   89.60    0.00   88.90    0.00   90.10    0.00   87.60    3.00   90.30    2.00
+           M1     96.40    0.00   96.90     0.00   96.80    0.00   96.80    0.00   96.60    0.00   96.80    0.00   84.90    0.00   96.30    0.00
+  19       M2     96.90    0.00   96.60     0.00   97.20    0.00   97.20    0.00   96.70    0.00   96.50    0.00   71.50    1.00   97.10    0.00
+           M3     99.10    0.00   99.20     0.00   99.20    0.50   99.20    0.00   98.90    0.00   98.90    0.00   94.00    2.50   99.20    2.00
+           M1     89.40    0.00   89.50     0.00   89.50    0.00   89.40    0.00   88.70    0.00   88.20    0.00   84.20    0.00   88.40    0.00
+  20       M2     91.90    0.00   91.40     0.00   91.50    0.00   91.40    0.00   91.30    0.00   91.80    0.00   87.30    0.50   92.00    0.00
+           M3     95.30    0.00   95.10     0.00   94.80    0.50   95.00    0.00   94.70    0.00   95.10    0.00   84.00    2.50   94.70    2.00
+           M1      5.30    0.00    2.40     0.00    1.60    0.00    2.60    0.00    0.50    0.00    3.00    0.00    1.30    0.00    4.20    0.00
+  21       M2      1.40    0.00    0.40     0.00    0.70    0.00    0.30    0.00    0.40    0.00    1.70    0.00    1.40    0.50    5.20    0.00
+           M3     11.80    0.00   10.50     0.00    9.30    0.50    8.50    0.00    0.90    0.00    8.50    0.00   14.40    2.50    9.20    2.00
+    Average       70.31    0.00   69.30     0.00   69.24    0.17   69.19    0.00   67.84    0.00   69.57    0.00   53.39    1.15   70.19    0.67
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                                           9
+
+
+
+                            TABLE IV
+           C OMPARISON OF NMSE AND PSD ON TE P ROCESS
+
+Method                       Avg. NMSE                       Avg. PSD (◦ )
+w/o Both                         13.81                            0.79
+w/o PSP                          5.64                             0.30
+w/o AAR                          21.59                            0.36                      (a) EaLDL                              (b) GILDL
+DgCDL                             3.42                            0.23
+EaLDL                            47.10                            6.46
+GILDL                            24.22                            5.71
+DMCDL                            20.84                            2.19
+
+
+
+PSD at 0.23◦ . Crucially, this value is even lower than the                                (c) DMCDL                            (d) MNSDIPCA
+unconstrained baseline w/o Both (0.79◦ ), demonstrating that
+our subspace preservation (PSP) strategy does not hinder
+plasticity; instead, it effectively guides dictionary updates
+toward the optimal subspace, preventing feature drift observed
+in simple incremental learning. Existing methods exhibit high
+NMSEs (>20), indicating the loss of fine-grained historical                                                    (e) DgCDL
+features. Ablation experiments further isolated the effects of
+our microprotection mechanism: removal of atomic substitu-                     Fig. 5. Monitoring performance across different methods and ablation variants
+                                                                               on FCC process.
+tions (w/o AAR) caused a sharp increase in NMSE to 21.59,
+confirming its necessity for memory preservation. DgCDL suc-
+cessfully resolved the stability-plasticity dilemma by achieving               concept drift. In Mode 3 (crude oil lift steam valve failure),
+the lowest NMSE (3.42) and the lowest PSD, ensuring precise                    GILDL’s performance suffered a catastrophic decline, with its
+adaptation to new patterns and robust preservation of historical               fault detection rate (FDR) dropping to 15.09%. This clearly
+knowledge.                                                                     indicates that GILDL’s global geometric constraints are too
+                                                                               rigid. When the process undergoes significant changes in Mode
+D. Fluid Catalytic Cracking (FCC) Process                                      3, the GILDL model ”locks” into the previous subspace and
+                                                                               fails to rotate to the new fault direction, leading to severe
+   To verify the effectiveness of DgCDL in complex industrial                  missed detections. In contrast, DgCDL maintained an excellent
+scenarios, we applied it to a real-world Catalytic Cracking Pro-               fault detection rate of 98.15% under the same challenging
+cess dataset from a refining enterprise. This unit is critical for             mode. This demonstrates that the proposed dual protection
+converting heavy crude oil fractions into valuable lighter prod-               mechanism is flexible enough to adapt to new operating points
+ucts and is characterized by time-varying operating conditions.                while maintaining sensitivity to faults, effectively addressing
+The process mainly consists of three subsystems: reaction-                     the ”rigidity” problem of existing state-of-the-art methods.
+regeneration, fractionation, and absorption-stabilization. Due                 The static PCA-based method (MNSDIPCA) collapsed in
+to varying process conditions and environmental changes, the                   Modes 1 and 2, with false alarm rates as high as 28.39% and
+system operates in multiple modes. A total of 27 measurable                    28.48%, respectively, which is unacceptable. This indicates
+process variables were selected for monitoring. We studied                     that static models confuse normal process dynamic changes
+three typical operating modes. Each mode introduced specific                   (e.g., changes in raw material properties) with actual faults.
+faults, the details of which are summarized in Table V. 1,000                  DgCDL’s stability: DgCDL maintained a low false alarm rate
+normal samples from each mode were selected as training                        (e.g., 0.11% in Mode 1), indicating its ability to accurately
+data for incremental learning. Each mode was tested using                      distinguish between benign concept drift and actual anomalies.
+1,000 samples, and the specific failure occurred at the location               DgCDL is the only method that achieves consistently high
+recorded in Table V.                                                           detection rates without high false alarm rates across all three
+                                                                               different operating modes. Whether facing sensor leaks in
+                           TABLE V
+   T HE DESCRIPTION OF FAULTS IN CATALYTIC CRACKING PROCESS .                  Mode 1 or valve opening degradation in Mode 3, DgCDL
+                                                                               demonstrates strong generalization capabilities, which is cru-
+ Mode      Fault Cause; (Location)                                             cial for safety-critical petrochemical processes.
+   1       Anti-coking steam valve sensor on the top of the settler, Leakage
+           at instrument pilot fitting of the measurement line; (790-919)                                 V. C ONCLUSION
+   2       Upper slurry return tower in the fractional distillation system,
+           Measurement deviation of pilot tube clogging; (1925-1941)                                    ACKNOWLEDGMENT
+   3       Crude oil lift steam valve; Drop in valve opening; (2713-2766)
+                                                                                 This research was supported by National Key Re-
+                                                                               search and Development Program of China under grant
+   Fig. 5 shows the quantitative monitoring results of the                     2024YFB3311405; in part by the National Natural Sci-
+industrial FCC process. The comparative analysis highlights                    ence Funds of China under Grant 62225303, 62433004, and
+the superior robustness of DgCDL in handling actual industrial                 62403043.
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                                              10
+
+
+
+                              R EFERENCES                                        [23] Z. Chen, K. Huang, D. Wu, C. Yang, and W. Gui, “Global information-
+                                                                                      based lifelong dictionary learning for multimode process monitoring,”
+ [1] S. J. Qin, “Survey on data-driven industrial process monitoring and              IEEE Trans. Syst. Man, and Cybern. Syst., vol. 54, no. 12, pp. 7182–
+     diagnosis,” Annual Reviews in Control, vol. 36, no. 2, pp. 220–234,              7194, Dec. 2024.
+     2012.                                                                       [24] Z. Chen, K. Huang, D. Wu, Chunhua Yang, and W. Gui, “Open mul-
+ [2] X. Ma, T. Chen, and Y. Wang, “Dynamic process monitoring based on                timode process monitoring: a dual memory-based continual dictionary
+     dot product feature analysis for thermal power plants,” IEEE/CAA J.              learning method,” IEEE Trans. Ind. Electron., pp. 1–11, 2025.
+     Autom. Sinica, vol. 12, no. 3, pp. 563–574, 2025.                           [25] Jingxin Zhang, D. Zhou, and M. Chen, “Monitoring multimode pro-
+ [3] Zhenbang Wang and Yunpeng Fan, “Density-Based Structure Preserving               cesses: A modified PCA algorithm with continual learning ability,” May
+     Projections Process Monitoring Model for Fused Magnesia Smelting                 2021.
+     Process,” IEEE Transactions on Industrial Informatics, vol. 19, no. 9,      [26] J. Kirkpatrick, R. Pascanu, N. Rabinowitz, J. Veness, G. Desjardins,
+     pp. 9654–9666, Sep. 2023.                                                        A. A. Rusu, K. Milan, J. Quan, T. Ramalho, A. Grabska-Barwinska,
+ [4] J. Yu, L. Ye, L. Zhou, Z. Yang, F. Shen, and Z. Song, “Dynamic process           D. Hassabis, C. Clopath, D. Kumaran, and R. Hadsell, “Overcoming
+     monitoring based on variational bayesian canonical variate analysis,”            catastrophic forgetting in neural networks,” Proceedings of the National
+     IEEE Transactions on Systems, Man, and Cybernetics: Systems, vol. 52,            Academy of Sciences, vol. 114, no. 13, pp. 3521–3526, 2017.
+     no. 4, pp. 2412–2422, 2022.                                                 [27] J. Zhang, D. Zhou, and M. Chen, “Self-learning sparse pca for multi-
+ [5] A. Melo, M. M. Câmara, and J. C. Pinto, “Data-driven process moni-              mode process monitoring,” IEEE Transactions on Industrial Informatics,
+     toring and fault diagnosis: A comprehensive survey,” Processes, vol. 12,         vol. 19, no. 1, pp. 29–39, 2023.
+     no. 2, 2024.                                                                [28] Jingxin Zhang, Maoyin Chen, and Xia Hong, “Monitoring multimode
+ [6] K. Huang, K. Wei, L. Zhou, Y. Li, and C. Yang, “Multimode process                nonlinear dynamic processes: An efficient sparse dynamic approach with
+     monitoring and mode identification based on multiple dictionary learn-           continual learning ability,” vol. 19, no. 7, pp. 8029–8038.
+     ing,” IEEE Trans. Instrum. Meas., vol. 70, pp. 1–12, 2021.
+ [7] K. Huang, H. Zhu, D. Wu, C. Yang, and W. Gui, “EaLDL: element-
+     aware lifelong dictionary learning for multimode process monitoring,”
+     IEEE Trans. Neural Networks and Learn. Syst., vol. 36, no. 2, pp. 3744–
+     3757, 2025.
+ [8] J. Zhang, D. Zhou, and M. Chen, “Monitoring multimode processes:
+     A modified PCA algorithm with continual learning ability,” Journal of
+     Process Control, vol. 103, pp. 76–86, 2021.
+                                                                                                           Youqing Wang (Senior Member, IEEE) received
+ [9] K. Huang, Z. Tao, Y. Liu, B. Sun, C. Yang, W. Gui, and S. Hu, “Adaptive
+                                                                                                           the B.S. degree in mathematics from Shandong
+     multimode process monitoring based on mode-matching and similarity-
+                                                                                                           University, Jinan, Shandong, China, in 2003, and the
+     preserving dictionary learning,” IEEE Trans. Cybern., vol. 53, no. 6, pp.
+                                                                                                           Ph.D. degree in control science and engineering from
+     3974–3987, 2023.
+                                                                                                           Tsinghua University, Beijing, China, in 2008.
+[10] X. Xu, J. Ding, Q. Liu, and T. Chai, “A novel multimanifold joint pro-       IEEE TNNLS/fig/YouqingWang.png
+                                                                                                             He worked chronologically at The Hong Kong
+     jections model for multimode process monitoring,” IEEE Transactions
+                                                                                                           University of Science and Technology, Hong Kong,
+     on Industrial Informatics, vol. 17, no. 9, pp. 5961–5970, Sep. 2021.
+                                                                                                           China; the University of California at Santa Barbara,
+[11] H. Wu and J. Zhao, “Self-adaptive deep learning for multimode process                                 Santa Barbara, CA, USA; the University of Alberta,
+     monitoring,” Computers & chemical engineering, vol. 141, p. 107024,                                   Edmonton, AB, Canada; the Shandong University
+     2020.                                                                                                 of Science and Technology, Qingdao, Shandong;
+[12] H. Ma, Y. Hu, and H. Shi, “A novel local neighborhood standardization       and the City University of Hong Kong, Hong Kong. He is currently a
+     strategy and its application in fault detection of multimode processes,”    Professor with the Beijing University of Chemical Technology, Beijing. His
+     Chemometrics and Intelligent Laboratory Systems, vol. 118, pp. 287–         research interests include industrial data analysis, machine learning, fault
+     300, 2012.                                                                  diagnosis, fault-tolerant control, and iterative learning control for chemical
+[13] C. Tong, A. Palazoglu, and X. Yan, “An adaptive multimode process           and biomedical processes.
+     monitoring strategy based on mode clustering and mode unfolding,”              Dr. Wang was a recipient of several honors and awards, including the
+     Journal of Process Control, vol. 23, no. 10, pp. 1497–1507, 2013.           CAA/IET Fellow, the NSFC Distinguished Young Scientists Fund, the Journal
+[14] B. Wang, Z. Li, Z. Dai, N. Lawrence, and X. Yan, “Data-driven mode          of Process Control Survey Paper Prize, and the ADCHEM2015 Young Author
+     identification and unsupervised fault detection for nonlinear multimode     Prize.
+     processes,” IEEE Transactions on Industrial Informatics, vol. 16, no. 6,
+     pp. 3651–3661, Jun. 2020.
+[15] W. Shao, Z. Ge, L. Yao, and Z. Song, “Bayesian nonlinear gaussian
+     mixture regression and its application to virtual sensing for multimode
+     industrial processes,” IEEE Transactions on Automation Science and
+                                                                                                  Yan Pan received the B.S. degree in Automation
+     Engineering, vol. 17, no. 2, pp. 871–885, 2019.
+                                                                                                  from Xi’an Technological University, Xi’an, China,
+[16] Q. Jiang and X. Yan, “Multimode process monitoring using variational
+                                                                                                  in 2024. Currently, he is pursuing a master’s degree
+     bayesian inference and canonical correlation analysis,” IEEE Transac-
+                                                                                                  in control science and engineering at the College of
+     tions on Automation Science and Engineering, vol. 16, no. 4, pp. 1814–
+                                                                                                  Information Science and Technology, Beijing Uni-
+     1824, 2019.                                                                 IEEE TNNLS/fig/YanPan.jpeg
+                                                                                                  versity of Chemical Technology, Beijing, China. His
+[17] Y. Fu, J. Ding, and X. Xu, “Low-rank multimanifold embedding learn-
+                                                                                                  research interests include machine learning, process
+     ing for multimode process monitoring,” IEEE Trans. Ind. Informatics,
+                                                                                                  monitoring and fault diagnosis.
+     vol. 20, no. 3, pp. 3468–3477, 2024.
+[18] X. Peng, Y. Tang, W. Du, and F. Qian, “Multimode process monitoring
+     and fault detection: a sparse modeling and dictionary learning method,”
+     IEEE Trans. Ind. Electron., vol. 64, no. 6, pp. 4866–4875, 2017.
+[19] K. Huang, W. Feng, Z. Chen, D. Wu, C. Yang, and W. Gui, “Incremental
+     rank continual dictionary learning for multimode process monitoring
+     with continually emerging operational mode,” IEEE Transactions on
+     Automation Science and Engineering, vol. 22, pp. 17 568–17 580, 2025.                        Tianxiang Zhao received the B.S. degree in Au-
+[20] Z. Li and D. Hoiem, “Learning without forgetting,” IEEE Transactions                         tomation from Beijing University of Chemical Tech-
+     on Pattern Analysis and Machine Intelligence, vol. 40, no. 12, pp. 2935–                     nology, Beijing, China, in 2024. Currently, he is
+     2947, 2018.                                                                                  pursuing a master’s degree in control science and
+[21] J. Zhang, D. Zhou, M. Chen, and X. Hong, “Continual learning                                 engineering at the College of Information Science
+                                                                                 IEEE TNNLS/fig/TianxiangZhao.jpg
+                                                                                                  and Technology, Beijing University of Chemical
+     for multimode dynamic process monitoring with applications to an
+     ultra–supercritical thermal power plant,” vol. 20, no. 1, pp. 137–150.                       Technology, Beijing, China. His research interests
+[22] D. Yu, M. Zhang, M. Li, F. Zha, J. Zhang, L. Sun, and K. Huang,                              include machine learning, graph clustering and large
+     “Squeezing more past knowledge for online class-incremental continual                        language models.
+     learning,” IEEE/CAA J. Autom. Sinica, vol. 10, no. 3, pp. 722–736, 2023.
+IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, VOL. X, NO. X, X X                                                                            11
+
+
+
+                 Haopeng Yang received the B.S. degree in Au-                                             Jipeng Guo (Membder, IEEE) received the Ph.D.
+                 tomation from Beijing University of Chemical Tech-                                       degree in control science and engineering from the
+                 nology, Beijing, China, in 2025. Currently, he is                                        Beijing University of Technology, Beijing, China, in
+                 pursuing a master’s degree in control science and                                        2023.
+                 engineering at the College of Information Science                                           He is currently a Lecturer with the Col-
+IEEE TNNLS/fig/HaopengYang.jpeg
+                 and Technology, Beijing University of Chemical                  IEEE TNNLS/fig/jipengguo.jpg
+                                                                                                          lege of Information Science and Technology, Bei-
+                 Technology, Beijing, China. His research interests                                       jing University of Chemical Technology, Bei-
+                 are fault detection and diagnosis.                                                       jing 100029, China. He has published several
+                                                                                                          papers in top journals and conferences, such
+                                                                                                          as the IEEE TPAMI/TIP/TNNLS/TBD/TCST/TIM,
+                                                                                                          IEEE/CAA JAS, the ACM TKDD, Pattern Recogni-
+                                                                                tion, Neural Networks, Information Fusion, and NeurIPS/AAAI/ICASSP. His
+                                                                                current research interests include pattern recognition, machine learning, and
+                                                                                clustering method.
+
+                 Yuchen Wang received the B.S. degree in Au-
+                 tomation from Beijing University of Chemical Tech-
+                 nology, Beijing, China, in 2025. Currently, he is
+                 pursuing a master’s degree in control science and
+                 engineering at the College of Information Science
+IEEE TNNLS/fig/YuchenWang.jpeg
+                 and Technology, Beijing University of Chemical
+                 Technology, Beijing, China. His research interests
+                 are graph neural networks and process monitoring.
+
+
+
+
+                 Mingliang Cui received the B.S. degree in automa-
+                 tion and the M.S. degree in control engineering from
+                 Shandong University of Science and Technology,
+                 Qingdao, China, in 2018 and 2021, respectively. He
+                 is currently pursuing the Ph.D. degree in control
+IEEE TNNLS/fig/MingliangCui.jpg
+                 science and engineering with the College of Infor-
+                 mation Science and Technology, Beijing University
+                 of Chemical Technology, Beijing, China. His re-
+                 search interests include machine learning, industrial
+                 data mining, data-driven fault diagnosis, and process
+                 monitoring.
+
+
+
+                        Xin Ma received the B.S. degree in biomedical
+                        engineering from Hebei University of Technology,
+                        Tianjin, China, in 2017, and the Ph.D. degree in
+                        control science and engineering from Beijing Uni-
+                        versity of Chemical Technology, Beijing, China, in
+ IEEE TNNLS/fig/XinMa.jpg
+                        2022.
+                           From August 2022 to February 2023, she was
+                        an Exchange Student with the University of Sur-
+                        rey, Guildford, U.K. She is currently an Associate
+                        Professor with the College of Information Science
+                        and Technology, Beijing University of Chemical
+Technology. Her research interests include prognostic and health management,
+process monitoring, and intelligent fault diagnosis.
+
+
+
+                         Ling Wang (Member, IEEE) received the B.Sc.
+                         degree in automation and the Ph.D. degree in control
+                         theory and control engineering from Tsinghua Uni-
+                         versity, Beijing, China, in 1995 and 1999, respec-
+                         tively. Since 1999, he has been with the Department
+ IEEE TNNLS/fig/Ling           Wang.pngTsinghua University, where he be-
+                         of Automation,
+                         came a Full Professor in 2008. He has authored five
+                         academic books and more than 300 refereed articles.
+                         His current research interests include computational
+                         intelligence-based optimization and scheduling. He
+                         was a recipient of the National Natural Science Fund
+for Distinguished Young Scholars of China, the National Natural Science
+Award (Second Place) in 2014, the Science and Technology Award of Beijing
+City in 2008, and the Natural Science Award (First Place in 2003, and
+Second Place in 2007) nominated by the Ministry of Education of China.
+He is the Editor-in-Chief of Swarm and Evolutionary Computation and
+International Journal of Automation and Control and an Associate Editor of
+IEEE Transactions on Evolutionary Computation.
+

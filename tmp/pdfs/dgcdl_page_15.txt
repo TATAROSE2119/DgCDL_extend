@@ -1,0 +1,61 @@
+                                                       中国科学 : 信息科学 在审文章            15
+
+
+
+ 8   Zhang J X, Zhou D H, Chen M Y, et al. Monitoring multimode processes: A modified PCA algorithm with continual learning ability. J
+     Process Control, 2021, 103: 76–86
+ 9   Huang K K, Tao Z, Liu Y S, et al. Adaptive multimode process monitoring based on mode-matching and similarity-preserving dictionary
+     learning. IEEE Trans Cybern, 2023, 53: 3974–3987
+10   Xu X, Ding J L, Liu Q, et al. A novel multimanifold joint projections model for multimode process monitoring. IEEE Trans Ind Inf, 2021,
+     17: 5961–5970
+11   Wu H, Zhao J S. Self-adaptive deep learning for multimode process monitoring. Comput Chem Eng, 2020, 141: 107024
+12   Ma H H, Hu Y, Shi H B. A novel local neighborhood standardization strategy and its application in fault detection of multimode processes.
+     Chemom Intell Lab Syst, 2012, 118: 287–300
+13   Tong C D, Palazoglu A, Yan X F. An adaptive multimode process monitoring strategy based on mode clustering and mode unfolding. J
+     Process Control, 2013, 23: 1497–1507
+14   Wang B, Li Z C, Dai Z W, et al. Data-driven mode identification and unsupervised fault detection for nonlinear multimode processes.
+     IEEE Trans Ind Inf, 2020, 16: 3651–3661
+15   Shao W M, Ge Z Q, Yao L, et al. Bayesian nonlinear gaussian mixture regression and its application to virtual sensing for multimode
+     industrial processes. IEEE Trans Autom Sci Eng, 2019, 17: 871–885
+16   Jiang Q C, Yan X F. Multimode process monitoring using variational bayesian inference and canonical correlation analysis. IEEE Trans
+     Autom Sci Eng, 2019, 16: 1814–1824
+17   Fu Y J, Ding J L, Xu X. Low-rank multimanifold embedding learning for multimode process monitoring. IEEE Trans Ind Inf, 2024, 20:
+     3468–3477
+18   Peng X, Tang Y, Du W L, et al. Multimode process monitoring and fault detection: A sparse modeling and dictionary learning method.
+     IEEE Trans Ind Electron, 2017, 64: 4866–4875
+19   Huang K K, Feng W Y, Chen Z X, et al. Incremental rank continual dictionary learning for multimode process monitoring with continually
+     emerging operational mode. IEEE Trans Autom Sci Eng, 2025, 22: 17568–17580
+20   Pan Q Y, Wang L Y, Zhang J Y, et al. Lunch: adaptive balancing of continual learning via hyperparameter uncertainty. Sci China Inf
+     Sci, 2026, 69: 142102
+21   Zhang J X, Zhou D H, Chen M Y, et al. Continual learning for multimode dynamic process monitoring with applications to an ultra–
+     supercritical thermal power plant. IEEE Trans Autom Sci Eng, 2023, 20: 137–150
+22   Yu D, Zhang M Y, Li M T, et al. Squeezing more past knowledge for online class-incremental continual learning. IEEE/CAA J Autom
+     Sin, 2023, 10: 722–736
+23   Huang K K, Zhu H X, Wu D H, et al. EaLDL: Element-aware lifelong dictionary learning for multimode process monitoring. IEEE Trans
+     Neural Networks Learn Syst, 2025, 36: 3744–3757
+24   Chen Z X, Huang K K, Wu D H, et al. Global information-based lifelong dictionary learning for multimode process monitoring. IEEE
+     Trans Syst Man Cybern C, 2024, 54: 7182–7194
+25   Chen Z X, Huang K K, Wu D H, et al. Open multimode process monitoring: a dual memory-based continual dictionary learning method.
+     IEEE Trans Ind Electron, 2025, 72: 10662-10672
+26   Zhang J X, Zhou D H, Chen M Y. Monitoring multimode processes: A modified PCA algorithm with continual learning ability. J Process
+     Control, 2021, 103: 76-86
+27   Kirkpatrick J, Pascanu R, Rabinowitz N, et al. Overcoming catastrophic forgetting in neural networks. PNAS, 2017, 114: 3521–3526
+28   Zhang J X, Zhou D H, Chen M Y. Self-learning sparse pca for multimode process monitoring. IEEE Trans Ind Inf, 2023, 19: 29–39
+29   Zhang J X, Chen M Y, Hong X. Monitoring multimode nonlinear dynamic processes: An eﬀicient sparse dynamic approach with continual
+     learning ability. IEEE Trans Ind Inf, 2023, 19: 8029–8038
+30   Elhamifar E, Vidal R. Sparse subspace clustering: algorithm, theory, and applications. IEEE Trans Pattern Anal Mach Intell, 2013, 35:
+     2765–2781
+31   Sun X Q, Weng X X, Pang C, et al. Mitigating representation bias for class-incremental semantic segmentation of remote sensing images.
+     Sci China Inf Sci, 2025, 68: 182301
+32   Franke J K, Hefenbrock M, Hutter F. Preserving principal subspaces to reduce catastrophic forgetting in fine-tuning. In: Proceedings of
+     ICLR 2024 Workshop on Mathematical and Empirical Understanding of Foundation Models, 2024
+33   Ross D, Lim J, Lin R S, et al. Incremental learning for robust visual tracking. Int J Comput Vision, 2008, 77: 125–141
+34   Melo A, Câmara M M, Pinto J C. Data-driven process monitoring and fault diagnosis: A comprehensive survey. Processes, 2024, 12: 251
+35   Zhang K, Peng K X, Dong J. A common and individual feature extraction-based multimode process monitoring method with application
+     to the finishing mill process. IEEE Trans Ind Inf, 2018, 14: 4841–4850
+36   Zhang J X, Zhou D H, Chen M Y, et al. Continual learning for multimode dynamic process monitoring with applications to an ultra–
+     supercritical thermal power plant. IEEE Trans Autom Sci Eng, 2022, 20: 137–150
+37   Zhang J X, Chen M Y, Hong X. Monitoring multimode nonlinear dynamic processes: An eﬀicient sparse dynamic approach with continual
+     learning ability. IEEE Trans Ind Inf, 2022, 19: 8029–8038
+38   Tropp J A, Gilbert A C. Signal recovery from random measurements via orthogonal matching pursuit. IEEE Trans Inf Theory, 2007, 53:
+

@@ -1,0 +1,1419 @@
+IEEE TRANSACTIONS ON INDUSTRIAL ELECTRONICS 1
+Open Multimode Process Monitoring:
+A Dual Memory-Based Continual Dictionary
+Learning Method
+Zixuan Chen , Keke Huang , Dehao Wu , Chunhua Yang , Fellow, IEEE, and Weihua Gui
+Abstract—The traditional process monitoring method fol-
+lows a static learning paradigm based on closed-set as-
+sumptions. However, with new modes constantly emerging,
+static models are limited to generalizing known modes. If
+new mode data is used to update the model, it can result
+in catastrophic forgetting. Existing solutions require strong
+similarity between modes, severely limiting industrial appli-
+cations. In response to these issues, this article proposes a
+dynamic dictionary learning paradigm for open multimode
+process monitoring. First, within a probabilistic framework,
+the general form of the regularization constraint is derived
+as a standard quadratic form based on parameter weights,
+which is applicable to most monitoring frameworks. The
+optimization sensitivity weight is defined, and an analytical
+expression is derived to accurately memorize the impor-
+tant parameters of multiple modes. Then, for low similarity
+of modes, a mode information diversity perception-based
+sampling method is proposed. Based on this, a few-shot
+replay mechanism is introduced to memorize the direct
+features of historical modes, thereby reinforcing represen-
+tational ability. The complementary dual memory of atoms
+and samples overcomes the mode similarity constraint.
+Finally, A benchmark evaluation protocol for continual mon-
+itoring of the open multimode process is proposed for the
+first time. A numerical simulation system and an industrial
+wheel production system verified the superiority.
+Index Terms—Catastrophic forgetting, continual learn-
+ing, dictionary learning, dual memory, multimode process
+monitoring.
+I. INTRODUCTION
+IN practice, due to factors such as strong interference in the
+environment and fluctuations in raw material components,
+industrial systems often operate under different conditions at
+Received 3 November 2024; revised 13 January 2025 and 10 Febru-
+ary 2025; accepted 24 February 2025. This work was supported
+in part by the National Key R&D Program of China under Grant
+2022YFB3304900, in part by the National Natural Science Foundation
+of China under Grant 92467107 and Grant 62394340), and in part by the
+Science and Technology Innovation Program of Hunan Province under
+Grant 2024RC1006. (Corresponding author: Keke Huang.)
+The authors are with the School of Automation, Central South
+University, Changsha 410083, China (e-mail: chenzixuan@csu.edu.cn;
+huangkeke@csu.edu.cn; wudehao@csu.edu.cn; ychh@csu.edu.cn;
+gwh@csu.edu.cn).
+Digital Object Identifier 10.1109/TIE.2025.3549098
+different times, i.e., the industrial process is multimode [1].
+Even a minor fault in the multimode process has the potential
+to trigger system-wide collapse by fault propagation, resulting
+in severe safety incidents [2]. Process monitoring technology
+can detect potential faults in time and cut off the propagation
+by monitoring system status online to ensure production safety
+[3]. Therefore, it is of paramount significance to establish an
+effective multimode process monitoring method.
+In the multimode process, data across different modes differ
+in features like mean, covariance, and distribution [4]. Marcos
+et al. [5] summarized the multimode process monitoring meth-
+ods, which can be mainly divided into two categories: holis-
+tic modeling and multiple-model modeling. Holistic modeling
+methods apply transformation functions to convert multimodal
+distributed data into unimodal distribution [6]. Multiple-model
+modeling methods establish a specific monitoring model for
+each mode [7]. These methods are effective to some extent,
+but they are often based on the closed-set assumption [8],
+i.e., the model will only see known mode during the testing
+phase, and it is assumed that the training and testing data are
+independently and identically distributed. In fact, new modes
+continue to emerge and models need to be continually up-
+dated to obtain monitoring ability for new modes. Fu et al.
+[9] proposed a low-rank multimanifold embedding learning
+method, which achieved significant improvement and is ex-
+pected to achieve real-time monitoring of multimode process.
+Dictionary learning can store new data features within the re-
+dundant dictionary atom space, exhibiting strong extensibility.
+Therefore, it is highly suitable for multimode process moni-
+toring. Huang et al. [10] proposed a transfer dictionary learn-
+ing (TDL) method, which realized cross-domain multimode
+process monitoring. Liu et al. [11] proposed a structured col-
+laborative sparse dictionary learning method. Dong et al. [12]
+proposed a transferable manifold projection-embedded dictio-
+nary learning method, which enables rapid modeling of new
+modes by extracting shared features.
+The above methods are static learning paradigms based on
+the closed-set assumption, which are difficult to apply in open
+and dynamic industrial environments. Specifically, under this
+paradigm, the model can only generalize to known modes.
+When test samples belong to new modes or significantly
+differ from the old mode distribution, monitoring becomes
+challenging. Updating the model with new mode data
+1557-9948 © 2025 IEEE. All rights reserved, including rights for text and data mining, and training of artificial intelligence and similar technologies.
+Personal use is permitted, but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html
+for more information.
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+2 IEEE TRANSACTIONS ON INDUSTRIAL ELECTRONICS
+overwrites the old mode features stored in it, leading to
+catastrophic forgetting of previous monitoring ability. These
+problems severely limit the practical application of process
+monitoring models. Therefore, our goal is to develop a
+monitoring model with continual learning ability for open
+multimode processes.
+Continual learning aims to enable models to maintain
+performance on previously learned tasks while continually
+learning new tasks. Yan et al. [13] effectively solved the
+catastrophic forgetting problem of wind turbine systems based
+on few-shot class-incremental learning. Existing methods can
+be divided into five categories [14]: regularization-based;
+replay-based; optimization-based; representation-based; and
+architecture-based. Regularization has also been used for mul-
+timode process monitoring. Zhang et al. proposed a PCA-EWC
+[4] method that uses elastic weight consolidation (EWC) [15]
+to measure parameter importance. Chen et al. [16] proposed
+a global information-based lifelong dictionary learning (GI-
+LDL) method to avoid catastrophic forgetting. Huang et al.
+[17] proposed an element-aware lifelong dictionary learning
+(EaLDL) method based on the dictionary element as the basic
+unit.
+However, due to the differing skeleton models, their regu-
+larization constraint forms vary, lacking a general theoretical
+analysis. Meanwhile, the inherent limitations of regularization
+imply a strong similarity assumption. This makes it more chal-
+lenging to apply these for long-term monitoring of complex
+processes with significantly different mode distributions. Cur-
+rently, some studies have also begun to improve the network
+structure of monitoring models. Wang et al. [18] proposed an
+adaptive condition monitoring method based on multivariate
+state estimation technique and continual learning (CL-MSET),
+which achieves adaptive updates by augmenting the memory
+matrix. However, the computational and storage costs of this
+method increase sharply as the number of modes grows, which
+contradicts the limited resources of edge devices in industrial
+environments. The major breakthrough in adaptive parameter
+learning [19] also brought new inspiration. In this context, this
+article investigates a dynamic dictionary learning paradigm for
+the open multimode process monitoring, i.e., a dual memory-
+based continual dictionary learning (DM-CDL) method. The
+main contributions are summarized as follows.
+1) This article provides a derivation of the general form of
+the regularization constraint: the standard quadratic form
+based on parameter weights. An optimization sensitivity
+weight is defined, and its analytical expression is provided
+to enable the retention of important parameters.
+2) A few-shot replay mechanism based on mode informa-
+tion diversity perception is introduced to eliminate fea-
+ture drift. The geometric interpretation indicates that dual
+memory of parameters and samples reduces forgetting and
+overcomes similarity limitations.
+3) To the best of our knowledge, we are first to propose
+the benchmark evaluation protocol for continual moni-
+toring of the open multimode process. The wheel hub
+production system verifies the actual performance of the
+method.
+The remainder of this article is organized as follows. Sec-
+tion II reviews dictionary learning, and introduces the research
+problem. The proposed DM-CDL method is elaborated in Sec-
+tion III. The continual monitoring framework for open multi-
+mode process is summarized in Section IV. Section V uses a
+numerical simulation system and an actual wheel production
+system to prove the effectiveness of DM-CDL. Finally, Sec-
+tion VI concludes the article.
+II. PRELIMINARY
+A. Dictionary Learning for Single-Mode Processes
+Given a single mode dataset Y = [y1, y2, . . . , yn] ∈ Rm×n
+,
+m is the sample dimension and n is the number of samples. The
+goal of dictionary learning is to minimize the reconstruction
+error of the dictionary sparse representation of the sample, i.e.
+min kY − DXk2
+F s.t. ∀i, kxik0 ≤ T (1)
+where D = [d1, d2, . . . , dl] ∈ Rn×l
+is the requested
+dictionary and di(1 ≤ i ≤ l) is the dictionary atom.
+X = [x1, x2, . . . , xn] ∈ Rl×n
+is the coding matrix of the
+sample. Making X sparse by using the L0 norm constraint
+facilitates the mitigation of catastrophic forgetting [20]. To
+enhance interpretability, the L1 norm is usually used instead
+of the L0 norm to transform the constrained problem into
+an unconstrained one, thus the optimization problem for
+dictionary learning is
+< D, X > = arg min
+D,X
+
+kY − DXk2
+F + λxkXk1 (2)
+where λx is a Lagrange multiplier that can be eliminated. From
+a probabilistic viewpoint, (2) is also the maximum likelihood
+estimate of the dictionary [16]. Using K-SVD [21] to solve (2)
+can obtain a dictionary for monitoring a single mode.
+B. Problem Formulation
+Definition 1: In practice, operation conditions often change
+dynamically in response to many factors such as the external
+environment [5]. Normally mode Mk, k = 1, 2, . . . is defined
+as a stable operating point with specific operation conditions
+in the same process. Different modes have distinct statistical
+characteristics.
+Based on Definition 1, the definition of open multimode
+process is introduced.
+Definition 2: Unlike closed processes, in the open mul-
+timode process new unknown modes emerge dynamically
+over time. An industrial process is defined as the open mul-
+timode process if it satisfies the following characteristics:
+1) The system operates in only one mode at any given
+point in time; 2) The mode Mk, k = 1, 2, . . . changes sequen-
+tially as the process develops; and 3) The mode set Mt =
+{M1, M2, . . . , Mk, Mk+1, · · · }, t > 0 is not limited to prede-
+fined fixed modes, but continues to expand as time t changes,
+i.e., Mt is the open set.
+Definition 3 (Open multimode process monitoring): The
+continual monitoring of the open multimode process aims to
+continually learn new modes from data streams to acquire the
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+CHEN et al.: OPEN MULTIMODE PROCESS MONITORING: A DUAL MEMORY-BASED CONTINUAL DICTIONARY LEARNING METHOD 3
+ability to monitor new modes while retaining the ability to
+monitor old modes. For a training dataset containing k modes,
+{D1, D2, . . . , Dk}, Dk =
+
+yk
+i , Mk
+ nk
+i=1
+represents the kth in-
+cremental learning training dataset, also referred to as an in-
+cremental phase. yk
+i ∈ RD
+is a training sample from Mk. Each
+incremental phase has only one unique mode. When learning
+Mk, only the complete Dk of the current phase and a small
+amount of data from {D1, D2, . . . , Dk−1} (if available) can
+be used to update the model. The quantity of training data is
+constrained by the practice of storing edge devices.
+The key challenge of model updating is to reduce catas-
+trophic forgetting of old modes. When mode similarity is high,
+regularization can solve this problem. However, industrial pro-
+cesses often have obvious mode differences. Meanwhile, most
+process data have limited valuable information. Based on this,
+this paper aims to extract enough information with limited
+resources and use it in model updates to reduce catastrophic
+forgetting, making the model applicable to long-term monitor-
+ing tasks with large mode differences.
+III. METHODOLOGY
+A. The General Form of Regularization Constraint
+When Mk(k ≥ 2) arrives, the dataset Yk ∈ Rm×nk
+is col-
+lected for model training, where nk is the sample size of Mk.
+We aim to ensure that the important features of previous modes
+are not overwritten during the update. Hence, deriving the spe-
+cific form of regularization enables model to possess a certain
+ability for continual learning. According to Bayesian
+log p (θ | Y1, Y2) = log p (Y2 | θ) + log p (θ | Y1)
+− log p (Y2 | Y1) (3)
+where θ is the model parameter, and log p (Y2 | Y1) is treated
+as a constant. Thus, by maximum a posteriori estimation, the
+optimization problem of model updating is obtained
+θ = arg min
+θ
+{− log p (Y2 | θ) − log p (θ | Y1)} . (4)
+However, since the data from M1 has not been fully retained,
+the second term of (4) cannot be directly accessed. Therefore, at
+the optimal solution θ1 of M1, a second-order Taylor expansion
+is performed. Since ∇ log p (θ1 | Y1) = 0, the first-order term is
+eliminated and the remaining terms are constants, the approx-
+imate expression is
+log p (θ | Y1) =
+1
+2
+(θ − θ1)
+T
+H (θ1) (θ − θ1) + c (5)
+where H (θ1) is the Hessian matrix. Equation (4) is rewritten
+as
+θ = arg min
+θ
+(
+L2(θ) +
+λ
+2
+X
+i
+w1
+i θi − θ1
+i
+2
+)
+(6)
+where L2(θ) is the loss for M2, i is the label of each parameter,
+and λ is the hyperparameter. w1
+i indicates the importance of
+parameter i for M1, in this case w1
+i = H θ1
+i
+
+. The standard
+quadratic form is the general format of regularization constraint,
+which preserve monitoring ability over old modes by constrain-
+ing changes in parameters crucial to old modes. It can be plug-
+and-play in most monitoring frameworks.
+B. Optimization Sensitivity-Based Importance Measure
+For dictionary learning, atoms are usually updated column by
+column, so its parameter θ is the atom d, and L2(θ) is the data
+reconstruction loss, i.e., (2). The key issue of regularization con-
+straints lies in accurately measuring the importance of param-
+eters, i.e., the determination of wk−1
+i . The traditional method
+obtains weights based on recursive form, and its accuracy de-
+pends largely on the initial conditions, and the approximation
+error will continue to accumulate. Therefore, we propose an
+explicit analytical expression for the weight matrix. Extending
+the learning issue from (6) to any Mk, leads to the following
+equation:
+< Dk, Xk > = arg min
+D,X
+(
+kYk − DXk
+2
+F + λxkXk1
++λk−1 ·
+P
+i wk−1
+i di − dk−1
+i
+2
+2
+)
+(7)
+where dk−1
+i denotes the optimal dictionary atom after updating
+Mk−1. Consider the previous update, i.e., training Mk−1, the
+loss function for single mode Mk−1 is
+Lk−1 (di) = kYk−1 − dixk
+2
+F + λxkxk1 (8)
+where x ∈ R1×n
+is the row vector. Simply put, this part of the
+loss contains only the information of Mk−1, which determines
+the learning of new mode features. The quadratic surrogate loss
+for the first k−2 modes is defined as
+L̃k−2 (di) = wk−2
+i di − dk−2
+i
+2
+2
+. (9)
+Therefore, Lk−1 (di) + λk−2L̃k−2 (di) is the total loss func-
+tion for training Mk−1, and optimizing this function yields
+a dictionary Dk−1 representing k−1 modes simultaneously.
+When Mk arrives in sequence, the following equation holds for
+the total surrogate loss of the first k−1 modes [22]:
+L̃k−1 (di) ≡ wk−1
+i di − dk−1
+i
+2
+2
+= Lk−1 (di)
++ λk−2L̃k−2 (di) . (10)
+Next, let di = dk−2
+i , and L̃k−1 dk−1
+i
+
+= 0 at the optimization
+endpoint dk−1
+i of Mk−1, then there is as follows:
+wk−1
+i =
+L̃k−1 dk−2
+i
+
+− L̃k−1 dk−1
+i
+
+dk−2
+i − dk−1
+i
+2
+2
+=
+ωk−1
+i
+dk−2
+i − dk−1
+i
+2
+2
+(11)
+wk−1
+i computed during the optimization of Mk−1
+and used for the dictionary update when Mk arrives.
+Equation (11) utilizes the total loss variation of all modes
+∆
+
+Lk−1 (di) + λk−2L̃k−2 (di)
+
+as the exact optimization
+objective to compute ωk−1
+i without recursion, and ωk−1
+i
+already includes all the information. wk−1
+i reflects the degree
+of sensitivity of the loss to minor changes in the atoms. A
+higher value indicates that slight adjustments to the atoms can
+lead to significant reductions in loss, thus playing a decisive
+role during the optimization process. Therefore, wk−1
+i is also
+referred to as the optimization sensitivity weight. Additionally,
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+4 IEEE TRANSACTIONS ON INDUSTRIAL ELECTRONICS
+this analytical solution brings the quadratic surrogate loss
+closer to the actual modal loss.
+If we set di as the stochastic optimization starting point, i.e.,
+di = d0
+i . Equation (11) can be rewritten as
+wk−1
+i =
+L̃k−1 d0
+i
+
+− L̃k−1 dk−1
+i
+
+d0
+i − dk−1
+i
+2
+2
+.
+(12)
+The equation also holds, so this method can select a random
+starting point to solve the optimization problem at each dictio-
+nary update, which helps to find the optimal parameters in a
+wider parameter space.
+For simplicity, the sum of the L2 norms of vectors in (7) can
+be equated to the trace of a matrix, i.e.
+hDk, Xki = arg min
+D,X
+×
+
+
+
+kYk − DXk
+2
+F + λx kXk1
++ tr
+n
+(D − Dk−1) Wk−1 (D − Dk−1)
+T
+o
+
+
+
+(13)
+where Wk−1 = λk−1 . . . diag
+
+wk−1
+1 , . . . , wk−1
+l .wk−1
+i (1 ≤
+i ≤ l) considers the process information of the optimization
+trajectory to intuitively and precisely measure the importance
+of atoms. When the mode similarity is high, updating the
+dictionary by (13) not only learns the new mode features
+but also preserves the important features of the historical
+modes.
+C. Mode Information Diversity Perception-Based
+Sampling
+The architecture of continual learning models can benefit
+from a combination of weight parameters and sample instances
+[23]. Thus, this article introduces a few-shot replay mechanism
+to correct the movement direction of dictionary atoms and en-
+hance the memory ability of the model. This raises a question:
+what is the best strategy for sample memory management?
+To address this problem, a mode information diversity
+perception-based sampling method is further proposed. We con-
+tend that memory samples not only need to be able to represent
+their respective modes but also to highlight the discrimination
+from fault samples, thus ensuring sample diversity. To select
+such samples, we consider those at the center of each mode
+as most representative and those near the decision boundary
+as highly discriminative. Moreover, to cut computational costs,
+each mode is allocated a fixed memory size M, much smaller
+than the storage space available on industrial edge devices.
+Next, we will discuss the methods for selecting representative
+and discriminative samples separately.
+1) Representative Samples: For Mk, the representativeness
+index ρi is defined as
+ρi = kyi − µkk2 (14)
+where µk = 1/nk
+Pnk
+i=1 yi is the average sample vector of the
+complete training dataset for Mk. Arranging ρi (1 ≤ i ≤ nk) in
+ascending order, the first t = M/2 samples (up to rounding) are
+selected and stored into the memory sample set, i.e., t samples
+closest to µk are selected for each mode, which is a set of
+samples that best represents the mode Mk, as shown in Fig. 1(a).
+(a) (b)
+(c) (d)
+Mode 1
+Mode 2
+Fault
+Outliers
+Fig. 1. Illustration of different old mode sampling strategies. (a) Repre-
+sentative. (b) Discrimination. (c) Diversity. (d) Random subsampling.
+2) Discriminative Samples: In the field of process monitor-
+ing, the decision variable of dictionary learning is the recon-
+struction error (R) and boundary is the control limit Rtr [24].
+Thus, the discrimination index is defined as
+Disi = |Ri − Rtr| . (15)
+Similarly, Disi (1 ≤ i ≤ nk) is sorted in ascending order and the
+first (M − t) samples are selected to be stored, which is a set of
+samples closest to the decision boundary, as shown in Fig. 1(b).
+The set of saved samples is a prioritized list, and the order of
+its elements represents the importance of the samples.
+However, some studies [25], [26] propose a more bal-
+anced distribution by sampling the entire dataset at fixed in-
+tervals. Although this approach may improve coverage of the
+class distribution, it is not suitable for process monitoring.
+Since industrial process data is mostly “dirty” and contains
+noise, this method can easily memorize outliers, thus com-
+promising the decision boundary. Unlike the image classifi-
+cation task, process monitoring benefits from a clear decision
+boundary that can be preserved using a simple discrimination
+index.
+The complete set of diversity memory samples is obtained
+with the above choices, as shown in Fig. 1(c). Representative
+data effectively describes the distribution center, while discrim-
+inative data represents the distribution boundaries. Combining
+both types of data reflects the complete information of a mode.
+Compared to methods like random subsampling, our method
+maintains sufficient historical mode information with minimal
+samples. Meanwhile, it has low overhead, making it more
+suitable for real-time monitoring requirements in industrial
+settings.
+D. Dual Memory-Based Continual Dictionary Learning
+After saving a small set of memory samples, we introduce a
+few-shot replay mechanism to further consolidate the ability of
+the dictionary to represent historical modes. Specifically, when
+Mk+1 arrives, the stored old mode data Yh and the new mode
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+CHEN et al.: OPEN MULTIMODE PROCESS MONITORING: A DUAL MEMORY-BASED CONTINUAL DICTIONARY LEARNING METHOD 5
+Old feature
+distribution
+Current feature
+distribution
+Regularization Reply
+Fig. 2. Few-shot replay eliminates feature drift and ensures that old
+mode features stored by important atoms do not change.
+. . .
+Fig. 3. Overview of the proposed method, showing the three compo-
+nents of the optimization objective for dictionary updating. The recon-
+struction term is used to learn new mode knowledge. The atom memory
+term and sample memory term are used to remember important features
+of old modes.
+training data Yk+1 are mixed to train the dictionary, at which
+time Yh includes a small number of diversity samples for each
+historical mode, i.e.
+Yh =
+
+y1
+h1
+, y2
+h1
+, . . . , yM
+h1
+, . . . , y1
+hk
+, y2
+hk
+, . . . , yM
+hk
+
+(16)
+where yi
+hk
+(1 ≤ i ≤ M, M ≪ nk) corresponds to the ith mem-
+ory sample of Mk.
+When wide differences exist between modes, a tradeoff re-
+lationship may occur among them. Parameter regularization-
+based methods struggle to find an appropriate parameter that
+balances the fitness. As the number of modes increases, it
+becomes challenging to eliminate feature drift in the space
+of old and new dictionaries, i.e., the distribution of impor-
+tant atoms changes significantly. The few-shot replay mech-
+anism addresses this issue by replaying Yh and preserving
+original important data features in atoms, thereby constrain-
+ing the movement direction of important atoms and eliminat-
+ing feature drift, as depicted in Fig. 2. In essence, since the
+model can still access old mode data during updates, forget-
+ting old modes during continual learning can be effectively
+mitigated.
+The dual memory-based continual dictionary learning
+method is summarized in Fig. 3. On one hand, we introduce
+an important atom memory mechanism that regularizes
+parameters based on optimization sensitivity, retains the
+memory of important parameters. On the other hand, we
+introduce a few-shot replay mechanism that uses diversity
+perception-based sampling to find the most informative set of a
+small number of samples and replays it during model updates.
+This forces the atoms to store original features of data and
+retain the memory of important samples. For Mk+1, the total
+Low error for mode k
+Low error for mode k+1
+No penalty
+Regularization
+Regularization & Reply
+1
+d
+2
+d
+1
+d
+k
+D
+1
+k+
+D
+1
+k
+d
+2
+d
+Small error variation
+is unimportant
+1
+d
+Large error variation
+is important
+2
+d
+2
+k
+d
+Fig. 4. Dictionary update schematic. For mode k, minor changes to
+d2 may cause the dictionary to move away from the low-error region,
+resulting in a significant increase in error compared to d1. Therefore,
+d2 is considered an important atom, and varying degrees of continual
+learning are achieved through different constraint methods.
+optimization objective during dictionary update is as follows:
+< Dk+1, Xk+1 >
+= arg min
+D,X
+(
+Y ′
+k+1 − DX
+2
+F
++ λxkXk1
++ tr
+n
+(D − Dk) Wk (D − Dk)
+T
+o
+)
+(17)
+where Y ′
+k+1 = [Yk+1, Yh] includes the training data Yk+1 of
+Mk+1 and the replay data of the historical modes Yh.
+E. Geometric Interpretations of DM-CDL
+The regularization term in (17) helps protect the monitoring
+performance of mode k by constraining the dictionary atoms
+to remain in the low error region of mode k, but its effect is
+limited due to the small intersection region between modes with
+large distributional differences shown in Fig. 4. To address this
+limitation, we introduce a first term on the right side of (17) that
+replays representative data from historical modes and guides the
+dictionary learning towards locating in the intersection region
+of two modes, thus effectively protecting the monitoring per-
+formance of mode k while learning mode k + 1.
+The overall dual memory architecture is complementary. On
+one hand, the replay-based sample memory compensates for
+the limitations of regularization. Simultaneously, the sample
+selection process is straightforward with a small sample size,
+resulting in an acceptable computational overhead for industrial
+field applications. On the other hand, the regularization-based
+parameter memory effectively addresses data imbalance among
+multiple modes by implicitly assigning higher weights to histor-
+ical modes. This method eliminates the need to store all data for
+retraining purposes. Therefore, DM-CDL provides an optimal
+balance between resources and monitoring performance. It can
+be successfully applied to long-term monitoring tasks charac-
+terized by significant mode differences.
+IV. CONTINUAL MONITORING FRAMEWORK
+Based on DM-CDL, a continual monitoring framework for
+open multimode process is explained, which can store sufficient
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+6 IEEE TRANSACTIONS ON INDUSTRIAL ELECTRONICS
+process information with limited storage resources. More im-
+portantly, it utilizes existing process information to update the
+monitoring model and maintain performance for known condi-
+tions in the face of constantly emerging unknown conditions
+at industrial sites. Process monitoring typically involves two
+phases: offline modeling and online monitoring.
+A. Offline Modeling
+1) Initial Modeling: Process data with known conditions are
+usually stored in real industrial systems for short-term mon-
+itoring tasks. Assuming that the system stores M1 data Y1,
+in the initial modeling phase, an initial dictionary capable of
+representing Y1 is first trained according to (2)
+hD1, X1i = arg min
+D,X
+n
+kY1 − DXk
+2
+F + λxkXk1
+o
+. (18)
+The K-SVD [21] method efficiently solves (18).
+Furthermore, during the K-SVD iterative optimization pro-
+cess, the atoms are updated column by column, so the optimiza-
+tion sensitivity weights w1
+i for each atom are calculated
+w1
+i =
+−
+PN
+η=1 ∆Li
+η
+kd1
+i − d0
+i k
+2
+2 + ζ
+(19)
+where ∆Li
+η is the loss decrease of the ith atom in the ηth
+iteration. After N iterations, the random initial value d0
+i finally
+becomes d1
+i . ω1
+i = −
+PN
+η=1 ∆Li
+η is the total loss change of the
+ith atom after iterations. W1 = λ1 · diag
+
+w1
+1, w1
+2, . . . , w1
+l for
+M1 is then obtained for updating.
+Next, the reconstruction error Ri for Y1 is computed
+Ri = kyi − D1xik
+2
+2 (20)
+where yi denotes the ith training data and xi is the ith column
+of X1 corresponding to the sparse coding of yi. Given a confi-
+dence level of 99%, the control limit Rtr is calculated by kernel
+density estimation (KDE) [24], where the kernel function is a
+Gaussian kernel.
+Finally, according to (14) and (15), sampling Y1 based on
+diversity perception. At this point, an initial monitoring model
+has been built consisting of an initial dictionary D1 capable
+of representing M1, a monitoring control limit Rtr, an atom
+importance weighting matrix W1 for M1 and a memory sample
+set Yh.
+2) Model Updating: Without loss of generality, the steps
+of model updating when Mk+1(k ≥ 1) arrives are presented,
+including three parts: dictionary and weight matrix updating,
+control limit updating, and memory sample set expansion. After
+the industrial field sensor collects the process data Yk+1 of
+Mk+1 and transmits it to the edge device, it first performs
+dictionary update based on the DM-CDL, i.e., optimization
+(17). There are two variables D and X to be optimized, and (17)
+is nonconvex function, so an alternating optimization algorithm
+is designed to solve it.
+For one of the iterations, the following optimization problem
+is obtained by first fixing D:
+Xk+1 = arg min
+X
+n
+Y ′
+k+1 − DX
+2
+F
++ λxkXk1
+o
+. (21)
+Algorithm 1: Offline Training Phase of DM-CDL.
+1: Initial modeling phase:
+2: Solve (18) to obtain D1 and X1.
+3: Calculate the optimization sensitivity weight w1
+i by (19)
+and obtain W1 = λ1 · diag
+
+w1
+1, w1
+2, . . . , w1
+i .
+4: Calculate the reconstruction error Ri by (20) and calculate
+the control limits Rtr by KDE.
+5: Select t = M/2 (up to rounding) representative data by (14)
+and store them in Yh.
+6: Select (M − t) discriminative data by (15) and add to Yh.
+7: Model updating phase:
+8: For mode Mk+1 (k ≥ 1) collect data Yk+1
+9: Solve (21) using OMP to obtain Xk+1.
+10: Dk+1 = DkWk + Y ′
+k+1XT
+
+XXT
++ Wk
+−1
+11: Repeat steps 9) and 10) until the convergence condition is
+satisfied and the final Dk+1 and Xk+1 are obtained.
+12: Calculate wk+1
+i by (12) to obtain Wk+1.
+13: Same as steps 4), 5) and 6) of the initial modeling phase
+updating Rtr and Yh.
+OMP [27] is generally used to solve (21). Then fix X, there
+Dk+1 = arg min
+D
+(
+Y ′
+k+1 − DX
+2
+F
++ tr
+n
+(D − Dk) Wk (D − Dk)
+T
+o
+)
+.
+(22)
+Equation (22) is transformed into a convex optimization prob-
+lem. The current optimum Dk+1 is obtained by taking the
+partial derivative of D and making it equal to 0
+Dk+1 = DkWk + Y ′
+k+1XT
+
+XXT
++ Wk
+−1
+. (23)
+Repeat the above process and update X and D alternately, and
+iteratively until the convergence condition is satisfied. we finally
+complete the dictionary update to obtain Dk+1 that can rep-
+resent k+1 modes. Moreover, wk+1
+i is calculated by (12), and
+then obtain Wk+1 = λk+1 · diag
+
+wk+1
+1 , wk+1
+2 , . . . , wk+1
+1 to
+complete the update of the weight matrix.
+This is followed by the update of the control limit. The
+training data Y ′
+k+1 = [Yk+1, Yh], where Yh satisfies (16). The
+reconstruction errors of these two parts are calculated by Dk+1
+and Xk+1, and the final Rtr is calculated by KDE.
+Finally, as in the initial modeling phase, Yk+1 is sampled
+and stored to expand the memory sample set Yh. Algorithm 1
+summarizes the offline modeling phase.
+B. Online Monitoring
+After the sequential update in the offline modeling phase, a
+dictionary representing all modes DK and a common control
+limit corresponding to all modes Rtr can be obtained, based
+on which the subsequent multimode online monitoring can be
+realized. After the sensor collects the online data ynew, the
+sparse coding is first obtained
+xnew = arg min
+x
+n
+kynew − DKxk
+2
+2 + λxkxk1
+o
+. (24)
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+CHEN et al.: OPEN MULTIMODE PROCESS MONITORING: A DUAL MEMORY-BASED CONTINUAL DICTIONARY LEARNING METHOD 7
+Then ynew is reconstructed and the reconstruction error is cal-
+culated
+Rnew = kynew − DKXnew k
+2
+2 . (25)
+The detection logic satisfies
+Rnew ≤ Rtr ⇒ fault free, otherwise faulty.
+V. EXPERIMENTS
+A. Experimental Setup
+1) Evaluation Protocol: To date, there is no recognized
+benchmark protocol for evaluating multimode process monitor-
+ing methods. This article proposes an evaluation procedure: the
+modes of a given multimode industrial process are randomly
+switched in a fixed order. Each method is then trained incre-
+mentally on the available training data, learning only one mode
+per increment. After each incremental update, the monitoring
+model is evaluated against the complete test set, considering
+both trained and upcoming modes simultaneously. The result is
+an accuracy curve that reflects the overall performance of the
+model in monitoring. Additionally, we define continual learning
+metrics for process monitoring.
+2) Datasets and Metrics: We use process data collected
+from a numerical simulation system and an actual wheel pro-
+duction system for method evaluation. A numerical simulation
+system is a widely used benchmark scenario in the field of
+process monitoring that generates data. Process data of different
+modes can be generated by changing the distribution of state
+vectors.
+The wheel production process is a typical multimode process
+with over 200 wheel categories, each considered as a mode.
+Abnormalities in which unknown wheel types are mixed need
+to be detected in time. The wheel production system is an actual
+industrial system deployed on a production line, where real
+wheel image data is collected by vision sensors and monitored
+using a monitoring model. We collected and organized the
+image data acquired by the system for six months to create a
+high-quality wheel dataset.
+Additionally, the research on multimode process monitoring
+lacks a standard metrics system. Therefore, we define several
+evaluation metrics to roundly assess method performance.
+Accuracy ak,j: First, an intermediate metric is defined that
+represents the accuracy monitored on the test set at Mj after
+incrementally training the model from M1 to Mk
+ak,j =
+TPj + TNj
+Testj
+(26)
+where Testj denotes the test sample size of mode j.
+Average Accuracy (A): After each increment, tests are per-
+formed on all mode test sets, and the average accuracy of the
+kth increment is defined as
+Ak =
+1
+K
+K
+X
+j=1
+ak,j (27)
+where K is the total number of modes. The higher Ak is, the
+better the model monitoring performance is.
+The goal of continual learning in the multimode process mon-
+itoring task is to continually learn new modes while preserving
+the monitoring performance of previous modes. Therefore, al-
+gorithms should be evaluated based on their performance on
+past and current modes. To achieve it, two key factors need to
+be quantified [23]: 1) Forgetting: catastrophic forgetting of the
+knowledge of previous modes; and 2) Intransigence: inability
+to update the knowledge to learn new modes. Therefore, the
+following two metrics are defined.
+Forgetting Measure (F): The forgetting of a certain mode
+during incremental learning is quantified as
+fk
+j = max
+l∈{1,...,k−1}
+al,j − ak,j, ∀j < k (28)
+fk
+j calculates the maximum difference in the monitoring effect
+of the model on Mj after incremental training to Mk, which
+can reflect how much knowledge of the old mode is forgotten
+by the current model. Therefore, the average forgetting for the
+kth increment is defined as
+Fk =
+1
+k − 1
+k−1
+X
+j=1
+fk
+j . (29)
+The lower Fk is, the less the model forgets.
+Intransigence Measure (I): The upper bound (UB) of con-
+tinual learning is generally considered to be joint training [23],
+so the intransigence of the kth increment is defined as
+Ik = a∗
+k − ak
+k (30)
+where a∗
+k is the accuracy of the jointly trained model in mon-
+itoring the latest modal Mk. ak
+k is the accuracy of monitoring
+Mk when trained to Mk in an incremental manner. The lower
+Ik is, the more new knowledge the model learns.
+3) Comparison Methods: We compare DM-CDL with other
+advanced multimode process monitoring methods, including
+joint training (i.e., UB) [23], GILDL [16], JMSDL [24], PCA-
+EWC [4], EaLDL [17], and CL-MSET [18]. Joint training
+inputs the data of all modes into the model and trains it once to
+obtain the final monitoring model, which is considered as the
+upper bound of continual monitoring methods.
+B. Experiments on the Numerical Simulation System
+1) Data Generation: The equation of state for numerical
+simulation is specified as follows [4]:
+
+
+
+
+
+
+
+
+
+
+
+
+y1
+y2
+y3
+y4
+y5
+y6
+y7
+y8
+
+
+
+
+
+
+
+
+
+
+
+
+=
+
+
+
+
+
+
+
+
+
+
+
+
+0.55 0.82 0.94
+0.23 0.45 0.62
+−0.61 0.62 0.41
+0.49 0.79 0.89
+0.89 −0.92 0.06
+0.76 0.74 0.35
+0.46 0.28 0.81
+−0.02 0.41 0.01
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+s1
+s2
+s3
+
+ + e (31)
+where the noise e ∈ R8
+obeys the Gaussian distribution ei ∼
+N(0, 001), i = 1, . . . , 8, s1 and s3 obey the normal distribution,
+and s2 obeys the uniform distribution. We generate five mode
+data by randomly generating different [s1, s2, s3]
+T
+. For each
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+8 IEEE TRANSACTIONS ON INDUSTRIAL ELECTRONICS
+Fig. 5. Illustrate the monitoring accuracy variation under different experimental settings. (a) Sampling strategy and memory size study. (b) Main
+results of the numerical simulation system. (c) Role of the components of DM-CDL. (d) Main results of the real wheel production system.
+mode, 1000 normal samples are generated as training data, an
+additional 1000 samples are generated as test data, and the bias
+fault, y3 +0.5, is added to the last 500 samples.
+2) Sampling Strategy and Memory Size Study: The selec-
+tion of hyperparameter M and the sampling strategy is first an-
+alyzed. The experimental results, as shown in Fig. 5(a), are even
+less effective than random sampling for fewer samples (5, 10,
+50), sampling only representative data or discriminative data.
+Diversity perception-based sampling is clearly superior to the
+other three strategies because it covers the mode distribution,
+can represent the complete picture of a mode. Overall, accuracy
+increases with more samples but levels off after ten samples. To
+balance performance and cost, we choose to sample 10 (2%)
+samples.
+3) Main Results: The comparison results are shown in
+Fig. 5(b). In the last two increments, DM-CDL is better than
+the other methods. This is because as the number of modes
+increases and their differences become more pronounced, the
+regularization effect of the other methods becomes limited.
+This suggests that constraining only the old parameters is not
+enough to prevent forgetting. We consider this may be due to
+bias in the features extracted by dictionary atoms or projection
+matrix of PCA. Although CL-MSET enhances its continual
+learning ability by improvements in model architecture, it lacks
+protection for the knowledge of old modes.
+Moreover, we present three metrics (A5, F5, I5) for the final
+mode M5 in Table I. DM-CDL demonstrates the best results,
+closest to UB, while avoiding full access to the training dataset.
+Other methods exhibit varying degrees of forgetting previous
+modes, resulting in a decrease in A5. Meanwhile, DM-CDL
+exhibits the lowest degree of forgetting with a F5 value of 0.21.
+Notably, DL has the lowest I5 at 0 because it solely learns new
+knowledge without any constraints during each increment and
+fails to retain old knowledge. Comparatively, DM-CDL has the
+second lowest I5. By incorporating raw data, it can store more
+accurate features from each mode and enhance both learning
+and memory capabilities.
+4) Ablation Study: The effect of each component in DM-
+CDL is evaluated by ablation study. Specifically, the last reg-
+ularization term (R) and the memory sample set Yh in (17)
+are removed individually, as well as both together, resulting in
+conventional dictionary learning (DL), which lacks continual
+learning ability and serves as a lower bound (LB). Fig. 5(c)
+TABLE I
+RESULTS OF THE THREE METRICS (A5, F5, I5)
+FOR DIFFERENT METHODS ON THE NUMERICAL
+SIMULATION SYSTEM
+Method A5 (↑) F5 (↓) I5 (↓)
+UB 99.57 — —
+GILDL 86.33 15.04 0.67
+JMSDL 76.87 27.54 0.17
+PCA-EWC 80.37 18.67 1.33
+EaLDL 82.90 15.63 0.50
+CL-MSET 82.90 0.25 0.33
+DL (LB) 45.70 51.21 0.00
+DM-CDL w/o Yh 92.20 8.04 1.50
+DM-CDL w/o R 90.97 1.29 0.50
+DM-CDL 99.10 0.21 0.17
+and Table I present the experimental results. It can be observed
+that replaying Yh enhances continual learning capability and
+monitoring performance to some extent, but its effectiveness
+is limited due to highly unbalanced training samples caused
+by storing only 2% of all data for a mode. Adding optimiza-
+tion sensitivity-based regularization also improves effectiveness
+compared to replaying alone, with a much smaller overhead.
+Furthermore, compared to GILDL, our metrics are better and
+the accuracy of the last two increments significantly surpasses
+accuracy of GILDL. Therefore, experimental results demon-
+strate that optimization sensitivity is a more accurate measure.
+In summary, each module is effective and superior to other
+methods.
+5) Further Analysis:
+a) Visualization of monitoring results: The visualization
+of the model obtained after the last incremental update is shown
+in Fig. 6 to better represent the degree of forgetting for dif-
+ferent methods. GILDL and PCA-EWC shows forgetting of
+mode 3, JMSDL shows forgetting of mode 4, and EaLDL
+shows forgetting of modes 1,2,3. Additionally, all four meth-
+ods demonstrate varying levels of forgetting for other modes.
+This suggests that when there are large differences between
+modes, constrained old parameters cannot prevent catastrophic
+forgetting and struggle to adapt to complex industrial processes
+with diverse conditions and low similarity. For CT-MSET, its
+memory matrix is composed of a large amount of normal mode
+data, making it difficult to detect faults with small differences
+from the normal mode. DL can only monitor mode 5, indicating
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+CHEN et al.: OPEN MULTIMODE PROCESS MONITORING: A DUAL MEMORY-BASED CONTINUAL DICTIONARY LEARNING METHOD 9
+Fig. 6. Specific monitoring situations of different methods intuitively reflect the degree of forgetting of different modes by the method. (a) UB.
+(b) GILDL. (c) JMSDL. (d) PCA-EWC. (e) EaLDL. (f) CL-MSET. (g) DM-CDL. (h) DL.
+Fig. 7. Atom update of the dictionary after incremental update. (a) JMSDL. (b) GILDL. (c) DM-CDL. (d) DM-CDL w/o R.
+a lack of continual learning ability. DM-CDL retains important
+features from all modes and avoids forgetting any previous
+modes through complementary double memory.
+b) Update of atom: To further demonstrate the superiority
+of DM-CDL, we visualize the update of atoms. The heat map of
+(D5–D1) is plotted, as shown in Fig. 7, which reflects the dic-
+tionary differences before and after completing the incremental
+update. The dictionary atoms corresponding to the columns
+with larger values in the matrix undergo significant changes,
+learning new mode features. The atoms corresponding to the
+columns with values approaching 0 remain unchanged, preserv-
+ing the old features. DM-CDL learns the new mode features
+with minimal changes in the atoms. Fig. 7(d) shows the heat
+map with only the Yh replay preserved, and it can be seen that
+most of its atoms undergo large changes, which is due to the
+lack of constraints on the atoms, and the feature information
+is stored evenly across the atoms. As with JMSDL, both meth-
+ods produce feature drift, where features stored in important
+atoms are overwritten by new knowledge. Therefore, the dual
+memory of DM-CDL ensures the correct update direction of
+atoms, avoids feature drift, and allows more and more accurate
+mode features to be stored with a minimum number of atoms,
+enabling the monitoring of multimode processes with more and
+more complex modes.
+C. Experiments on the Real Wheel Production System
+1) Data Description: The production process of an alu-
+minum alloy wheel manufacturing plant is taken as an example.
+In actual production, different batches of wheels are carried
+by workers to the production line for processing according to
+the sequence of the production plan, and there is only one
+type of wheel in each batch, so the wheel production process
+is a typical open multimode process, as shown in Fig. 8(a).
+Each type of wheel can be considered as a mode, and a batch
+corresponds to a model update. Since the daily production
+schedule usually contains only 5–8 types, to simulate the real
+production process, 7 wheel types were randomly selected for
+the experiment as normal modes, as well as 1 wheel type as an
+abnormal mode, i.e., fault, as shown in Fig. 8(b). Each normal
+mode contains about 100 training images with 50 test images.
+The fault images are 150 images and are used only in the testing
+phase.
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+10 IEEE TRANSACTIONS ON INDUSTRIAL ELECTRONICS
+Fig. 8. (a) Open and dynamically changing industrial wheel production
+process. (b) Example of wheel images.
+TABLE II
+RESULTS OF THE THREE METRICS (A7, F7,
+I7) FOR DIFFERENT METHODS ON THE
+WHEEL PRODUCTION SYSTEM
+Method A7 (↑) F7 (↓) I7 (↓)
+UB 100 — —
+GILDL 93.20 0.75 0
+JMSDL 84.20 6.33 0
+PCA-EWC 87.20 3.08 –3.50
+EaLDL 70.8 8.50 0
+CT-MSET 74.6 2.33 0
+DL (LB) 40 23.75 0
+DM-CDL 99.80 0.50 0
+2) Experimental Results: The results in Fig. 5(d) show that
+DL lacks continual learning ability. The other methods are en-
+dowed with different levels of continual learning ability in dif-
+ferent ways, so the average accuracy increases with the number
+of incremental updates. In the last five increments, DM-CDL is
+significantly better than the other methods, while the accuracy
+after the last increment is very close to the UB, this is because
+DM-CDL can store the most number of features with the least
+number of atoms, and it can find an accurate decision boundary
+for the se 7 modes, and it is difficult for the other methods
+to find an optimal regularization parameter to fit all modes. In
+addition, the metrics results are reported in Table II. DM-CDL
+has the highest A7, indicating that it has the best monitoring
+performance. It also has the lowest F7, indicating that DM-
+CDL also has the lowest level of forgetting for historical modes.
+In conclusion, the proposed DM-CDL method has the best
+monitoring performance and continual learning ability in this
+scenario of the wheel production process.
+VI. CONCLUSION
+Process monitoring is one of the core components in pro-
+cess industries, requiring the timely detection of faults. How-
+ever, current industrial processes are generally multimode with
+significant distribution differences between modes. Monitor-
+ing methods based on online learning still face the issue of
+catastrophic forgetting. Based on this, a dual memory-based
+continual dictionary learning (DM-CDL) method is proposed.
+Important atoms are identified by optimization sensitivity, and
+an analytical expression is derived to avoid the accumulation
+of approximation errors. Then, based on mode information
+diversity perception, the few samples with the most information
+are sampled. By simultaneously memorizing important atoms
+and important samples, historical mode features are retained
+and feature drift is corrected, enabling the dictionary to rep-
+resent both new and historical modes with large distribution
+differences. Furthermore, to more comprehensively evaluate
+the performance of methods, a new evaluation protocol and
+metric system is introduced. The effectiveness of the proposed
+memory module is verified by ablation studies. The potential
+limitation lies in the assumption that a large amount of new
+data is available during model updates. In future research, we
+will explore more complex scenarios and implement few-shot
+continual monitoring for the open multimode process.
+REFERENCES
+[1] M. S. Afzal, W. Tan, and T. Chen, “Process monitoring for multimodal
+processes with mode-reachability constraints,” IEEE Trans. Ind. Elec-
+tronics, vol. 64, no. 5, pp. 4325–4335, May 2017.
+[2] Z. He, H. Shao, Z. Ding, H. Jiang, and J. Cheng, “Modified deep au-
+toencoder driven by multisource parameters for fault transfer prognosis
+of aeroengine,” IEEE Trans. Ind. Electron., vol. 69, no. 1, pp. 845–855,
+Jan. 2022.
+[3] X. Chen, X. He, and S.-Z. J. Qin, “Bidirectional dynamic latent
+variable analysis for closed-loop process monitoring,” IEEE Trans. Ind.
+Electronics, vol. 71, no. 8, pp. 9823–9833, Aug. 2024.
+[4] J. Zhang, D. Zhou, and M. Chen, “Monitoring multimode processes:
+A modified pca algorithm with continual learning ability,” J. Process
+Control, vol. 103, pp. 76–86, 2021.
+[5] M. Quiñones-Grueiro, A. Prieto-Moreno, C. Verde, and O. Llanes-
+Santiago, “Data-driven monitoring of multimode continuous processes:
+A review,” Chemometrics Intell. Lab. Syst., vol. 189, pp. 56–71, 2019.
+[6] H. Li, H. Wang, and W. Fan, “Multimode process fault detection based
+on local density ratio-weighted support vector data description,” Ind.
+Eng. Chem. Res., vol. 56, no. 9, pp. 2475–2491, 2017.
+[7] Y. Liu, J. Zeng, J. Bao, and L. Xie, “A unified probabilistic monitor-
+ing framework for multimode processes based on probabilistic linear
+discriminant analysis,” IEEE Trans. Ind. Inform., vol. 16, no. 10, pp.
+6291–6300, Oct. 2020.
+[8] X.-Y. Zhang, C.-L. Liu, and C. Y. Suen, “Towards robust pattern
+recognition: A review,” Proc. IEEE, vol. 108, no. 6, pp. 894–922, 2020.
+[9] Y. Fu, J. Ding, and X. Xu, “Low-rank multimanifold embedding learning
+for multimode process monitoring,” IEEE Trans. Ind. Inform., vol. 20,
+no. 3, pp. 3468–3477, 2024.
+[10] K. Huang, H. Wen, C. Zhou, C. Yang, and W. Gui, “Transfer dictionary
+learning method for cross-domain multimode process monitoring and
+fault isolation,” IEEE Trans. Instrum. Meas., vol. 69, no. 11, pp. 8713–
+8724, 2020.
+[11] Y. Liu et al., “Structured collaborative sparse dictionary learning for
+monitoring of multimode processes,” Inf. Sciences, vol. 666, 2024, Art.
+no. 120444.
+[12] J. Dong, R. Sun, C. Zhang, and K. Peng, “Transferable manifold projec-
+tion embedded dictionary learning for multimode process monitoring,”
+IEEE Trans. Instrum. Meas., vol. 73, pp. 1–11, 2024.
+[13] S. Yan, H. Shao, X. Wang, and J. Wang, “Few-shot class-incremental
+learning for system-level fault diagnosis of wind turbine,” IEEE/ASME
+Trans. Mechatron., early access, Nov. 20, 2024, pp. 1–10.
+[14] L. Wang, X. Zhang, H. Su, and J. Zhu, “A comprehensive survey
+of continual learning: Theory, method and application,” IEEE Trans.
+Pattern Anal. Mach. Intell., vol. 46, no. 8, pp. 5362–5383, Aug. 2024.
+[15] J. Kirkpatrick et al., “Overcoming catastrophic forgetting in neural
+networks,” Proc. Nat. Acad. Sci., vol. 114, no. 13, pp. 3521–3526, 2017.
+[16] Z. Chen, K. Huang, D. Wu, C. Yang, and W. Gui, “Global information-
+based lifelong dictionary learning for multimode process monitoring,”
+IEEE Trans. Syst., Man, Cybern. Syst., vol. 54, no. 12, pp. 7182–7194,
+2024.
+[17] K. Huang, H. Zhu, D. Wu, C. Yang, and W. Gui, “Ealdl: Element-aware
+lifelong dictionary learning for multimode process monitoring,” IEEE
+Trans. Neural Networks Learn. Syst., vol. 23, pp. 1–14, 2023.
+[18] Z. Wang, X. Jin, and Z. Xu, “An adaptive condition monitoring method
+of wind turbines based on multivariate state estimation technique and
+continual learning,” IEEE Trans. Instrum. Meas., vol. 72, pp. 1–9, 2023.
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+CHEN et al.: OPEN MULTIMODE PROCESS MONITORING: A DUAL MEMORY-BASED CONTINUAL DICTIONARY LEARNING METHOD 11
+[19] Y. He, Z. Guan, and J. Wang, “Virtual sensing techniques for nonsta-
+tionary processes based on a multirate probabilistic dual-latent-variable
+supervised slow feature analysis,” IEEE Trans. Ind. Inform., vol. 20,
+no. 3, pp. 4884–4893, Mar. 2024.
+[20] R. Hadsell, D. Rao, A. A. Rusu, and R. Pascanu, “Embracing change:
+Continual learning in deep neural networks,” Trends Cogn. Sciences,
+vol. 24, no. 12, pp. 1028–1040, Dec. 2020.
+[21] M. Aharon, M. Elad, and A. Bruckstein, “K-SVD: An algorithm for
+designing overcomplete dictionaries for sparse representation,” IEEE
+Trans. Signal Process., vol. 54, no. 11, pp. 4311–4322, Nov. 2006.
+[22] J. Zhang, D. Zhou, M. Chen, and X. Hong, “Continual learning for
+multimode dynamic process monitoring with applications to an ultra–
+supercritical thermal power plant,” IEEE Trans. Automat. Sci. Eng., vol.
+20, no. 1, pp. 137–150, Jan. 2022.
+[23] A. Chaudhry, P. K. Dokania, T. Ajanthan, and P. H. Torr, “Rie-
+mannian walk for incremental learning: Understanding forgetting and
+intransigence,” in Proc. Eur. Conf. Comput. Vision (ECCV), 2018,
+pp. 532–547.
+[24] K. Huang, Z. Tao, Y. Liu, B. Sun, C. Yang, W. Gui, and S. Hu, “Adaptive
+multimode process monitoring based on mode-matching and similarity-
+preserving dictionary learning,” IEEE Trans. Cybern., vol. 53, no. 6, pp.
+3974–3987, Jun. 2023.
+[25] J. Bang, H. Kim, Y. Yoo, J.-W. Ha, and J. Choi, “Rainbow mem-
+ory: Continual learning with a memory of diverse samples,” in Proc.
+IEEE/CVF Conf. Comput. Vision Pattern Recognit., 2021, pp. 8218–
+8227.
+[26] Q. Yan, D. Gong, Y. Liu, A. Van Den Hengel, and J. Q. Shi, “Learning
+bayesian sparse networks with full experience replay for continual
+learning,” in Proc. IEEE/CVF Conf. Comput. Vision Pattern Recognit.,
+2022, pp. 109–118.
+[27] S. K. Sahoo and A. Makur, “Signal recovery from random measure-
+ments via extended orthogonal matching pursuit,” IEEE Trans. Signal
+Process., vol. 63, no. 10, pp. 2572–2581, 2015.
+Zixuan Chen received the B.E. degree
+in automation from China University of
+Geosciences, Wuhan, China, in 2023. He is
+currently working toward the Ph.D. degree
+in control science and engineering with the
+Central South University, Changsha, China.
+His research interests include process
+monitoring, continual learning, and machine
+learning.
+Keke Huang received the B.E. degree in au-
+tomatic control from the Northeastern Univer-
+sity, Shenyang, China, in 2012, and the Ph.D.
+degree in control science and engineering from
+Tsinghua University, Beijing, China, in 2017.
+He was an Associate Professor with the Cen-
+tral South University, Changsha, China, from
+2017 to 2021. Currently, he is a Full Professor
+with the School of Automation, Central South
+University. His research interests include indus-
+trial big data, process monitoring and control,
+and network sciences.
+Dehao Wu received the B.E. degree in automa-
+tion from the University of Science and Tech-
+nology Beijing, Beijing, China, in 2016, and the
+Ph.D. degree in control science and engineering
+from Tsinghua University, Beijing, in 2022.
+Currently, he is a Lecturer with the School of
+Automation, Central South University, Chang-
+sha, China. His research interests include
+process monitoring, fault diagnosis, statistical
+machine learning, and optimization.
+Chunhua Yang (Fellow, IEEE) received the
+M.S. degree in automatic control engineering
+and the Ph.D. degree in control science and
+engineering from the Central South University,
+Changsha, China, in 1988 and 2002, respec-
+tively.
+Since 1999, she has been a Full Professor
+with the School of Information Science and En-
+gineering, Central South University. Currently,
+she is the HoD of the School of Automation,
+Changsha. Her research interests include mod-
+eling and optimal control of complex industrial processes, and intelligent
+control systems.
+Weihua Gui received the B.Eng. degree in elec-
+trical engineering and the M.S. degree in au-
+tomatic control engineering from the Central
+South University, Changsha, China, in 1976 and
+1981, respectively.
+Since 2013, he has been an Academician of
+the Chinese Academy of Engineering.Currently,
+he is with the School of Automation, Central
+South University. His research interests include
+modeling and optimal control of complex indus-
+trial processes, fault diagnoses, and distributed
+robust control.
+This article has been accepted for inclusion in a future issue of this journal. Content is final as presented, with the exception of pagination.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on June 23,2025 at 00:53:31 UTC from IEEE Xplore. Restrictions apply.
+

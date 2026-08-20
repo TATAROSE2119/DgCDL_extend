@@ -1,0 +1,46 @@
+                                                    中国科学 : 信息科学 在审文章              5
+
+
+
+
+                                                                                                                   (0)
+图 1 DgCDL 方法的持续学习框架图, 即 DgCDL 的离线建模流程. Dm 表示基于当前工况学习得到的临时字典, Dm 表示
+经自适应原子替换后获得的初始化字典, D                    e m 表示经主子空间保持更新后得到的最终字典.
+Figure 1 The framework of the continuous learning process in DgCDL method, i.e., its offline modeling flowchart. Dm
+                                                                    (0)
+represents the temporary dictionary learned from the current mode, Dm is the initialized dictionary after the adaptive atom
+                  e
+replacement, and Dm denotes the final updated dictionary after principal subspace preservation.
+
+
+     基于上述分析, 定义第 j 个字典原子的全局重要性指标为
+
+                                                    X
+                                                    r
+                                        IMPj =            σi |Vj,i | ,     j = 1, 2, . . . , K                           (4)
+                                                    i=1
+
+
+指标 IMPj 综合考虑了特征方向的全局能量及其对特定原子的局部贡献, 能够衡量原子 dj 在整体字典表示中
+的相对重要性. 根据 IMPj 对全部原子进行降序排列, 并依次选取高重要性原子, 直至其累积重要性达到字典
+总重要性的 90%. 所选原子定义为主导原子, 其余原子视为冗余原子.
+   当第 m 个工况数据 Ym 到达时, 首先采用 K-SVD 获得当前工况的临时字典 Dm 及其稀疏编码矩阵 Xm ,
+                            e m−1 与当前字典 Dm 中各原子的 IMP 值. 在保持字典规模不变
+即 Ym ≈ Dm Xm . 随后, 分别计算历史字典 D
+                                                   e m−1 中重
+         e m−1 中的高重要性历史原子, 并利用 Dm 中的高重要性当前原子替换历史字典 D
+的条件下, 保留 D
+                                                      (0)
+要性较低的冗余原子, 从而获得初始化字典 Dm . 通过上述 AAR 策略, 模型能够在微观层面选择性保留关键
+历史知识, 同时吸收当前工况中的高贡献特征, 扩充有限字典的表征能力, 并缓解由原子漂移引起的灾难性遗
+                                                                         (0)
+忘. 原子置换过程的三个阶段如图2所示, 可以观察到 Dm 的子空间分布更加均匀, 空间冗余性被压缩, 且与
+历史字典 De m−1 和新字典 Dm 具有较强的空间相关性.
+
+
+3.2 宏观层面: 基于正则化的主子空间保持
+                                              (0)
+     经自适应原子替换后, 初始化字典 Dm 同时包含关键历史原子与当前工况中的高贡献原子. 然而, 若字典
+更新仅以当前工况数据的重构误差为目标, 字典所张成的特征子空间仍可能发生无约束旋转. 为进一步保持字
+典的整体几何结构, 本文提出 PSP 机制, 在宏观层面对字典更新方向进行约束.
+

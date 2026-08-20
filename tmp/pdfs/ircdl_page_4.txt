@@ -1,0 +1,80 @@
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17571
+
+
+
+                                                                                   Un+1 × S n+1 × Vn+1 , where the weight S n+1 can be calculated
+                                                                                   by weight selector. On the other hand, as Un , Vn are frozen
+                                                                                   during update process, IRCDL enables the model to learn the
+                                                                                   representation of new mode with zero-forgetting. Un+1 , Vn+1
+                                                                                   can be used to construct the historical dictionary Dn according
+                                                                                   to the following formula:
+
+                                                                                             Dn = Un+1 × S n+1
+                                                                                                           0
+                                                                                                               × Vn+1
+                                                                                                 = [Un , ∆Un+1 ] × diag(S n , 0) × [VnT , Vn+1
+                                                                                                                                           T
+                                                                                                                                               ]T
+                                                                                                 = U n × S n × Vn                                            (4)
+  Fig. 1. The “catastrophic forgetting” phenomenon when updating dictionary        once the dictionary Dn is constructed, it can be used to
+  to learn new modes. Mode4 is the latest mode, and the reconstruction errors      monitor Moden . By freezing the historical low-rank matrices,
+  of historical modes (Mode1 ∼ 3) is much larger than that of Mode4.
+                                                                                   IRCDL retain the information of the historical modes, ensuring
+  offline modeling and online monitoring. In the offline modeling                  that the updated low-rank matrix can also reconstruct the
+  stage, low-rank matrices U1 , V1 are initially constructed using                 historical modes, thus realizing the continual learning with
+  data from Mode1 . As new modes emerge, the model is                              zero-forgetting.
+  updated by incorporating the new low-rank matrix trained by                         Notably, low rank decomposition significantly reduces the
+  new data, while preserving the historical matrices to ensure                     storage cost of dictionaries as the storage cost of ∆Ui , ∆Vi is
+  “zero-forgetting.” Additionally, a component control limit is                    quite lower than Di as they are low-rank matrix with fewer
+  computed and stored for each mode. In the online monitoring                      parameters. But if the dictionary is replaced with the low-
+  stage, the offline model is employed to monitor successive data                  rank matrix directly Dn = ∆Un × ∆VnT , as the information
+  streams. The weight selector assigns appropriate weights to the                  contained in a low-rank matrix is limited, the representation
+  low-rank matrices, forming a dictionary for data reconstruc-                     ability of the dictionary will seriously decrease. Therefore,
+  tion. This dictionary is then used to calculate reconstruction                   the dictionary need to be constructed not only with the
+  errors, identify the current mode, and derive a monitoring                       dedicated low-rank matrix but also with the historical infor-
+  statistic for fault detection. This framework enables continual                  mation. As shown in (3), the dictionary Dn is   constructed with  T
+  and efficient monitoring with minimal interference across                        all the low-rank matrices [∆U1 , · · · , ∆Un ], ∆V1T , · · · , ∆VnT ,
+  modes, ensuring consistent model performance throughout                          and optimize the weights adaptively through the weight
+  operation.                                                                       selector S n , which improves the representation ability sig-
+                                                                                   nificantly by making full use of historical information. In
+  C. Offline Modeling                                                              summary, the proposed method effectively reduces the redun-
+    To address the problem, this article proposes a dictionary                     dant information of overcomplete dictionaries and has better
+  construction method based on low-rank matrices weighting,                        scalability.
+  which represents the dictionary as follows:                                         The learning process illustration of IRCDL is shown in
+                                               2
+                                                 ∆S 1
+                                                           3                       Fig. 3. For ease of illustration without loss of generality,
+                                                      ..                           assuming that three modes Mode1 ∼ Mode3 are the historical
+       Dn = Un S n Vn = [∆U1 , · · · , ∆Un ] × 4         .
+                                               6           7
+                                                           5                       modes, and Mode4 is the new mode. First, a low-rank matrix is
+                                                                  ∆S n             trained from each historical mode, corresponding to the blue,
+                   ∆V1                                                             purple and yellow parts in the figure respectively. Then, in
+                  2    3
+
+               × 4 ... 5
+                                                                                   order to learn the representation of new mode, the green low-
+                                                                            (3)
+                 6     7
+                                                                                   rank matrix in the figure is trained from Mode4. Finally, we
+                      ∆Vn                                                          can construct the dictionary D4 for representing Mode4 with
+  where Dn denotes the dictionary for representing Moden . Un =                    all low-rank matrices according to (3), and use weight selector
+  [∆U1 , · · · , ∆Un ] ∈ Rn×(m×ki ) and Vn = [∆V1T , · · · , ∆VnT ]T ∈             to optimize the weights adaptively. Since the historical low-
+  R(ki ×K)×n denote the low-rank matrix, and they each contain                     rank matrices are frozen, IRCDL realizes zero-forgetting of
+  n sub-matrices. The sub-matrix ∆Ui ∈ Rm×ki and ∆Vi ∈ Rki ×K                      the historical modes. For example, if the dictionary D3 for
+  represent the low-rank matrix trained from Modei , and ki                        representing Mode3 needs to be constructed, we just use the
+  denotes the rank of the low-rank matrix, which is a hyper-                       weight selector to assign weights to the first three sets of
+                                                                                                                                                       T
+  parameter selected for Modei . S n = diag(∆S 1 , · · · , ∆S n ) ∈                low-rank matrices [∆U1 , ∆U2 , ∆U3 ] and ∆V1T , ∆V2T , ∆V3T .
+  Rn×(ki ×ki ) denotes the weight selector containing n sub-                       The dictionary D3 can be easily constructed according
+  matrices, and each sub-matrix ∆S i ∈ Rki ×ki is a diagonal                       to (3).
+  matrix, which is the weight assigned to the low-rank matrix                         Consequently, the offline modeling process of IRCDL
+  ∆Ui , ∆Vi .                                                                      is divided into two parts: the initialization of the low-
+     On the one hand, the low-rank matrix can be updated                           rank matrix and the incremental updating of the low-rank
+  to Un+1 = [Un , ∆Un+1 ], Vn+1 = [VnT , ∆Vn+1T
+                                                  ]T to learn the                  matrix.
+  representation of Moden+1 , the dictionary Dn+1 for repre-                          1) Initialization of Low-Rank Matrix: Based on (2) and (3),
+  senting Moden+1 can be constructed as follows: Dn+1 =                            the optimization problem of low-rank matrix initialization can
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

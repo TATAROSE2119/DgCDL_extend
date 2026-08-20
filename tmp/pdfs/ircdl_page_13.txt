@@ -1,0 +1,73 @@
+  17580                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+  [21] C. Ning, M. Chen, and D. Zhou, “Sparse contribution plot for fault diag-                              Weiyi Feng received the B.E. degree in automation
+       nosis of multimodal chemical processes,” IFAC-PapersOnLine, vol. 48,                                  from Central South University, Changsha, China,
+       no. 21, pp. 619–626, 2015.                                                                            in 2024, where he is currently pursuing the M.A.
+  [22] K. Huang et al., “Adaptive process monitoring via online dictio-                                      degree in electronic information engineering. His
+       nary learning and its industrial application,” ISA Trans., vol. 114,                                  research interests include continual learning, process
+       pp. 399–412, Aug. 2021.                                                                               monitoring, and pattern recognition.
+  [23] J. Zhang, D. Zhou, and M. Chen, “Adaptive cointegration analysis
+       and modified RPCA with continual learning ability for monitoring
+       multimode nonstationary processes,” IEEE Trans. Cybern., vol. 53,
+       no. 8, pp. 4841–4854, Aug. 2022.
+  [24] K. James et al., “Overcoming catastrophic forgetting in neural
+       networks,” Proc. Nat. Acad. Sci. USA, vol. 114, no. 13, pp. 3521–3526,
+       Mar. 2017.                                                                                            Zixuan Chen received the B.E. degree in automa-
+  [25] Z. Li and D. Hoiem, “Learning without forgetting,” IEEE Trans. Pattern                                tion from China University of Geosciences, Wuhan,
+       Anal. Mach. Intell., vol. 40, no. 12, pp. 2935–2947, Dec. 2017.                                       China, in 2023. He is currently pursuing the Ph.D.
+  [26] J. Zhang, D. Zhou, and M. Chen, “Monitoring multimode processes:                                      degree in control science and engineering with Cen-
+       A modified PCA algorithm with continual learning ability,” J. Process                                 tral South University, Changsha, China. His research
+       Control, vol. 103, pp. 76–86, Jul. 2021.                                                              interests include process monitoring, continual learn-
+  [27] K. Huang et al., “Adaptive multimode process monitoring based on                                      ing, and machine learning.
+       mode-matching and similarity-preserving dictionary learning,” IEEE
+       Trans. Cybern., vol. 53, no. 6, pp. 3974–3987, Jun. 2022.
+  [28] Z. Chen, K. Huang, D. Wu, C. Yang, and W. Gui, “Global information-
+       based lifelong dictionary learning for multimode process monitoring,”
+       IEEE Trans. Syst., Man, Cybern., Syst., vol. 54, no. 12, pp. 7182–7194,
+       Dec. 2024.
+  [29] C. Bao, H. Ji, Y. Quan, and Z. Shen, “Dictionary learning for sparse                                  Dehao Wu received the B.E. degree in automation
+       coding: Algorithms and convergence analysis,” IEEE Trans. Pattern                                     from the University of Science and Technology Bei-
+       Anal. Mach. Intell., vol. 38, no. 7, pp. 1356–1369, Jul. 2016.                                        jing, Beijing, China, in 2016, and the Ph.D. degree
+  [30] S. K. Sahoo and A. Makur, “Signal recovery from random measurements                                   in control science and engineering from Tsinghua
+       via extended orthogonal matching pursuit,” IEEE Trans. Signal Process.,                               University, Beijing, in 2022. He is currently a Lec-
+       vol. 63, no. 10, pp. 2572–2581, May 2015.                                                             turer with the School of Automation, Central South
+  [31] M. Aharon, M. Elad, and A. Bruckstein, “K-SVD: An algorithm for                                       University, Changsha, China. His research interests
+       designing overcomplete dictionaries for sparse representation,” IEEE                                  include process monitoring, fault diagnosis, statisti-
+       Trans. Signal Process., vol. 54, no. 11, pp. 4311–4322, Nov. 2006.                                    cal machine learning, and optimization.
+  [32] T. Lesort, V. Lomonaco, A. Stoian, D. Maltoni, D. Filliat, and N. Dı́az-
+       Rodrı́guez, “Continual learning for robotics: Definition, framework,
+       learning strategies, opportunities and challenges,” Inf. Fusion, vol. 58,
+       pp. 52–68, Jun. 2020.
+  [33] Z. Jiang, Z. Lin, and L. S. Davis, “Label consistent K-SVD: Learning                                  Chunhua Yang (Fellow, IEEE) received the M.S.
+       a discriminative dictionary for recognition,” IEEE Trans. Pattern Anal.                               degree in automatic control engineering and the
+       Mach. Intell., vol. 35, no. 11, pp. 2651–2664, Nov. 2013.                                             Ph.D. degree in control science and engineering from
+  [34] J. Zhang, D. Zhou, and M. Chen, “Self-learning sparse PCA for                                         Central South University, Changsha, China, in 1988
+       multimode process monitoring,” IEEE Trans. Ind. Informat., vol. 19,                                   and 2002, respectively. Since 1999, she has been a
+       no. 1, pp. 29–39, Jan. 2023.                                                                          Full Professor with the School of Information Sci-
+                                                                                                             ence and Engineering, Central South University. She
+                                                                                                             is currently the HoD of the School of Automation.
+                                                                                                             Her current research interests include modeling and
+                                                                                                             optimal control of complex industrial processes, and
+                                                                                                             intelligent control systems.
+
+
+
+                           Keke Huang received the B.E. degree in automatic
+                           control from Northeastern University, Shenyang,                                   Weihua Gui received the B.Eng. degree in electrical
+                           China, in 2012, and the Ph.D. degree in control                                   engineering and the M.S. degree in automatic control
+                           science and engineering from Tsinghua University,                                 engineering from Central South University, Chang-
+                           Beijing, China, in 2017. He was an Associate Pro-                                 sha, China, in 1976 and 1981, respectively. Since
+                           fessor with Central South University, Changsha,                                   2013, he has been an Academician of the Chinese
+                           China, from April 2017 to September 2021. He                                      Academy of Engineering. He is currently with the
+                           is currently a Full Professor with the School of                                  School of Automation, Central South University. His
+                           Automation, Central South University. His research                                current research interests include modeling and opti-
+                           interests include industrial big data, process moni-                              mal control of complex industrial processes, fault
+                           toring and control, and network sciences.                                         diagnoses, and distributed robust control.
+
+
+
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

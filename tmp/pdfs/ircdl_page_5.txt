@@ -1,0 +1,57 @@
+  17572                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+
+  Fig. 2. Overall framework of multimode process monitoring method based on IRCDL.
+
+
+                                                                                   where k denotes the rank of the low-rank matrix, which is
+                                                                                   an important hyperparameter needs to be selected manually.
+                                                                                   For the initial rank, it is recommended to select a suitably
+                                                                                   large k to ensure the accuracy of the initial model and avoid
+                                                                                   the influence of historical knowledge on subsequent learning;
+                                                                                   For the incremental rank, a small k can be selected when
+                                                                                   the memory is scarce. In our study, the numerical simulation
+                                                                                   verifies that the model with an incremental rank of k = 1 can
+                                                                                   also have good performance.
+                                                                                      We perform SVD decomposition on D1 and select the first
+                                                                                   k maximum singular     values to        update S 1 . The singular vectors
+                                                                                                                           T
+                                                                                   [u1 , · · · , uk ] and vT1 , · · · , vTk are used to update the low-rank
+  Fig. 3. The learning process illustration of IRCDL. Mode1∼Mode3 represents       matrix U1 and V1 , respectively. The detailed algorithm steps
+  historical modes, and Mode4 represents new mode.
+                                                                                   are summarized in Algorithm 1.
+  be expressed as follows:
+                                                                                   Algorithm 1 Initialization of Low-Rank Matrix
+    hU1 , S 1 , V1 , Wi = arg min kX1 − U1 S 1 V1 Wk2F + λ kWk1
+                                 ˚
+                                                                                   Input: Initial mode training set X1 , sparsity T, initial rank k,
+                           U1 ,S 1 ,V1 ,W
+                                                              (5)                      random initial dictionary D1 .
+  where X1 denotes the initial mode training set. S 1 denotes the                      Step1: Solve for the optimal D1 in (6):
+  weight of low-rank matrix. The equivalent formula of (5) is                          while i < iteration do
+  as follows:                                                                             1) Fix D1 , use OMP to solve the current optimal W.
+                                                                                          2) Fix W, use KSVD to solve the current optimal D1 .
+           hD1 , Wi = arg min kX1 − D1 Wk2F + λ kWk1
+                             ˚
+                                                              (6)                      end while
+                             D1 ,W
+                                                                                       Step2: Solve for the optimal U1 , S 1 , V1 in (7):
+  which can be solved by alternating iteration method. Firstly,                           1) Perform SVD decomposition on D1 .
+  fix D1 and use OMP method to solve the current optimal W.                               2) Update S 1 with the first k maximum singular
+  Secondly, fix W and use KSVD method to solve the current                                  values.
+  optimal D1 . The initial dictionary D1 can be obtained when a                           3) Update U1 , V1 with the singular vectors.
+  sufficient number of iterations is reached or the convergence                    Output: Initial low-rank matrix U1 , V1 .
+  condition is met. The optimization problem to obtain the initial
+  low-rank matrix is as follows:                                                      2) Incremental Update of Low-Rank Matrix: The optimiza-
+                   min kD1 − U1 S 1 V1 k2F ,
+                        ˚                                                          tion problem of low-rank matrix update is as follows:
+                                                                                          n                                              o
+                   s.t. rank (U1 ) = rank (V1 ) = k                                                                          2
+                                                                                      min Xn − Uo S o0 Vo + ∆Un ∆S n ∆Vn W F + λ kWk1
+                                                                                                                        
+                                                              (7)                                                                          (8)
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

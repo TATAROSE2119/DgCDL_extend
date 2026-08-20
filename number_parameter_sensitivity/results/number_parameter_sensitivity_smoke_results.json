@@ -1,0 +1,349 @@
+{
+  "description": "五工况数值仿真DgCDL单因素参数敏感性实验。每个参数点均重新完成持续字典更新，并在每一阶段使用截至该阶段全部正常训练数据的重构残差估计99% KDE控制限。",
+  "result_type": "measured_experiment",
+  "run_mode": "smoke",
+  "status": "complete",
+  "created_at": "2026-08-20 20:47:46",
+  "data_root": "C:\\Users\\Admin\\Documents\\DgCDL_extend\\number_data",
+  "number_of_modes": 5,
+  "random_seeds": 42,
+  "number_of_repeats": 1,
+  "default_parameters": {
+    "K": 16,
+    "sparsity": 3,
+    "initial_iterations": 50,
+    "current_iterations": 30,
+    "lambda": 1,
+    "aar_threshold": 0.9,
+    "psp_threshold": 0.9,
+    "control_limit_confidence": 0.99
+  },
+  "parameter_design": [
+    {
+      "name": "lambda",
+      "display_name": "lambda",
+      "values": 1,
+      "default_value": 1,
+      "x_scale": "log"
+    },
+    {
+      "name": "dictionary_size",
+      "display_name": "K",
+      "values": 16,
+      "default_value": 16,
+      "x_scale": "linear"
+    },
+    {
+      "name": "sparsity",
+      "display_name": "s",
+      "values": 3,
+      "default_value": 3,
+      "x_scale": "linear"
+    },
+    {
+      "name": "aar_threshold",
+      "display_name": "rho",
+      "values": 0.9,
+      "default_value": 0.9,
+      "x_scale": "linear"
+    },
+    {
+      "name": "psp_threshold",
+      "display_name": "eta",
+      "values": 0.9,
+      "default_value": 0.9,
+      "x_scale": "linear"
+    }
+  ],
+  "protocol": {
+    "design": "one_factor_at_a_time",
+    "control_limit": "99% Gaussian KDE quantile",
+    "historical_modes_at_final_stage": "M1-M4",
+    "current_mode_at_final_stage": "M5",
+    "plot_input": "this JSON file only"
+  },
+  "metric_definition": {
+    "historical_accuracy": "最终阶段在历史工况M1-M4上的监测准确率算术平均值",
+    "current_accuracy": "最终阶段在当前工况M5上的监测准确率",
+    "forgetting_rate": "历史工况历史最佳准确率与最终准确率非负差的平均值",
+    "historical_fdr_far": "最终字典在历史工况M1-M4回测得到的平均FDR和FAR"
+  },
+  "completed_points": 5,
+  "total_points": 5,
+  "elapsed_seconds": 4.6678215,
+  "last_completed_parameter": "psp_threshold",
+  "last_completed_value": 0.9,
+  "finished_at": "2026-08-20 20:47:50",
+  "parameter_groups": [
+    {
+      "parameter_name": "lambda",
+      "display_name": "lambda",
+      "default_value": 1,
+      "x_scale": "log",
+      "points": {
+        "parameter_value": 1,
+        "parameters": {
+          "K": 16,
+          "sparsity": 3,
+          "initial_iterations": 50,
+          "current_iterations": 30,
+          "lambda": 1,
+          "aar_threshold": 0.9,
+          "psp_threshold": 0.9,
+          "control_limit_confidence": 0.99
+        },
+        "summary": {
+          "historical_accuracy_mean_pct": 99.625,
+          "historical_accuracy_std_pct": 0,
+          "current_accuracy_mean_pct": 99.6,
+          "current_accuracy_std_pct": 0,
+          "overall_accuracy_mean_pct": 99.62,
+          "overall_accuracy_std_pct": 0,
+          "forgetting_rate_mean_pct": 0,
+          "forgetting_rate_std_pct": 0,
+          "historical_fdr_mean_pct": 100,
+          "historical_fdr_std_pct": 0,
+          "historical_far_mean_pct": 0.75,
+          "historical_far_std_pct": 0,
+          "current_fdr_mean_pct": 100,
+          "current_fdr_std_pct": 0,
+          "current_far_mean_pct": 0.8,
+          "current_far_std_pct": 0,
+          "control_limit_mean": 0.2788701261216886,
+          "control_limit_std": 0
+        },
+        "repeats": {
+          "repeat": 1,
+          "seed": 42,
+          "historical_accuracy_pct": 99.625,
+          "current_accuracy_pct": 99.6,
+          "overall_accuracy_pct": 99.62,
+          "forgetting_rate_pct": 0,
+          "historical_fdr_pct": 100,
+          "historical_far_pct": 0.75,
+          "current_fdr_pct": 100,
+          "current_far_pct": 0.8,
+          "control_limit": 0.2788701261216886
+        },
+        "elapsed_seconds": 4.5053663,
+        "reused_from_cache": false
+      }
+    },
+    {
+      "parameter_name": "dictionary_size",
+      "display_name": "K",
+      "default_value": 16,
+      "x_scale": "linear",
+      "points": {
+        "parameter_value": 16,
+        "parameters": {
+          "K": 16,
+          "sparsity": 3,
+          "initial_iterations": 50,
+          "current_iterations": 30,
+          "lambda": 1,
+          "aar_threshold": 0.9,
+          "psp_threshold": 0.9,
+          "control_limit_confidence": 0.99
+        },
+        "summary": {
+          "historical_accuracy_mean_pct": 99.625,
+          "historical_accuracy_std_pct": 0,
+          "current_accuracy_mean_pct": 99.6,
+          "current_accuracy_std_pct": 0,
+          "overall_accuracy_mean_pct": 99.62,
+          "overall_accuracy_std_pct": 0,
+          "forgetting_rate_mean_pct": 0,
+          "forgetting_rate_std_pct": 0,
+          "historical_fdr_mean_pct": 100,
+          "historical_fdr_std_pct": 0,
+          "historical_far_mean_pct": 0.75,
+          "historical_far_std_pct": 0,
+          "current_fdr_mean_pct": 100,
+          "current_fdr_std_pct": 0,
+          "current_far_mean_pct": 0.8,
+          "current_far_std_pct": 0,
+          "control_limit_mean": 0.2788701261216886,
+          "control_limit_std": 0
+        },
+        "repeats": {
+          "repeat": 1,
+          "seed": 42,
+          "historical_accuracy_pct": 99.625,
+          "current_accuracy_pct": 99.6,
+          "overall_accuracy_pct": 99.62,
+          "forgetting_rate_pct": 0,
+          "historical_fdr_pct": 100,
+          "historical_far_pct": 0.75,
+          "current_fdr_pct": 100,
+          "current_far_pct": 0.8,
+          "control_limit": 0.2788701261216886
+        },
+        "elapsed_seconds": 0,
+        "reused_from_cache": true
+      }
+    },
+    {
+      "parameter_name": "sparsity",
+      "display_name": "s",
+      "default_value": 3,
+      "x_scale": "linear",
+      "points": {
+        "parameter_value": 3,
+        "parameters": {
+          "K": 16,
+          "sparsity": 3,
+          "initial_iterations": 50,
+          "current_iterations": 30,
+          "lambda": 1,
+          "aar_threshold": 0.9,
+          "psp_threshold": 0.9,
+          "control_limit_confidence": 0.99
+        },
+        "summary": {
+          "historical_accuracy_mean_pct": 99.625,
+          "historical_accuracy_std_pct": 0,
+          "current_accuracy_mean_pct": 99.6,
+          "current_accuracy_std_pct": 0,
+          "overall_accuracy_mean_pct": 99.62,
+          "overall_accuracy_std_pct": 0,
+          "forgetting_rate_mean_pct": 0,
+          "forgetting_rate_std_pct": 0,
+          "historical_fdr_mean_pct": 100,
+          "historical_fdr_std_pct": 0,
+          "historical_far_mean_pct": 0.75,
+          "historical_far_std_pct": 0,
+          "current_fdr_mean_pct": 100,
+          "current_fdr_std_pct": 0,
+          "current_far_mean_pct": 0.8,
+          "current_far_std_pct": 0,
+          "control_limit_mean": 0.2788701261216886,
+          "control_limit_std": 0
+        },
+        "repeats": {
+          "repeat": 1,
+          "seed": 42,
+          "historical_accuracy_pct": 99.625,
+          "current_accuracy_pct": 99.6,
+          "overall_accuracy_pct": 99.62,
+          "forgetting_rate_pct": 0,
+          "historical_fdr_pct": 100,
+          "historical_far_pct": 0.75,
+          "current_fdr_pct": 100,
+          "current_far_pct": 0.8,
+          "control_limit": 0.2788701261216886
+        },
+        "elapsed_seconds": 0,
+        "reused_from_cache": true
+      }
+    },
+    {
+      "parameter_name": "aar_threshold",
+      "display_name": "rho",
+      "default_value": 0.9,
+      "x_scale": "linear",
+      "points": {
+        "parameter_value": 0.9,
+        "parameters": {
+          "K": 16,
+          "sparsity": 3,
+          "initial_iterations": 50,
+          "current_iterations": 30,
+          "lambda": 1,
+          "aar_threshold": 0.9,
+          "psp_threshold": 0.9,
+          "control_limit_confidence": 0.99
+        },
+        "summary": {
+          "historical_accuracy_mean_pct": 99.625,
+          "historical_accuracy_std_pct": 0,
+          "current_accuracy_mean_pct": 99.6,
+          "current_accuracy_std_pct": 0,
+          "overall_accuracy_mean_pct": 99.62,
+          "overall_accuracy_std_pct": 0,
+          "forgetting_rate_mean_pct": 0,
+          "forgetting_rate_std_pct": 0,
+          "historical_fdr_mean_pct": 100,
+          "historical_fdr_std_pct": 0,
+          "historical_far_mean_pct": 0.75,
+          "historical_far_std_pct": 0,
+          "current_fdr_mean_pct": 100,
+          "current_fdr_std_pct": 0,
+          "current_far_mean_pct": 0.8,
+          "current_far_std_pct": 0,
+          "control_limit_mean": 0.2788701261216886,
+          "control_limit_std": 0
+        },
+        "repeats": {
+          "repeat": 1,
+          "seed": 42,
+          "historical_accuracy_pct": 99.625,
+          "current_accuracy_pct": 99.6,
+          "overall_accuracy_pct": 99.62,
+          "forgetting_rate_pct": 0,
+          "historical_fdr_pct": 100,
+          "historical_far_pct": 0.75,
+          "current_fdr_pct": 100,
+          "current_far_pct": 0.8,
+          "control_limit": 0.2788701261216886
+        },
+        "elapsed_seconds": 0,
+        "reused_from_cache": true
+      }
+    },
+    {
+      "parameter_name": "psp_threshold",
+      "display_name": "eta",
+      "default_value": 0.9,
+      "x_scale": "linear",
+      "points": {
+        "parameter_value": 0.9,
+        "parameters": {
+          "K": 16,
+          "sparsity": 3,
+          "initial_iterations": 50,
+          "current_iterations": 30,
+          "lambda": 1,
+          "aar_threshold": 0.9,
+          "psp_threshold": 0.9,
+          "control_limit_confidence": 0.99
+        },
+        "summary": {
+          "historical_accuracy_mean_pct": 99.625,
+          "historical_accuracy_std_pct": 0,
+          "current_accuracy_mean_pct": 99.6,
+          "current_accuracy_std_pct": 0,
+          "overall_accuracy_mean_pct": 99.62,
+          "overall_accuracy_std_pct": 0,
+          "forgetting_rate_mean_pct": 0,
+          "forgetting_rate_std_pct": 0,
+          "historical_fdr_mean_pct": 100,
+          "historical_fdr_std_pct": 0,
+          "historical_far_mean_pct": 0.75,
+          "historical_far_std_pct": 0,
+          "current_fdr_mean_pct": 100,
+          "current_fdr_std_pct": 0,
+          "current_far_mean_pct": 0.8,
+          "current_far_std_pct": 0,
+          "control_limit_mean": 0.2788701261216886,
+          "control_limit_std": 0
+        },
+        "repeats": {
+          "repeat": 1,
+          "seed": 42,
+          "historical_accuracy_pct": 99.625,
+          "current_accuracy_pct": 99.6,
+          "overall_accuracy_pct": 99.62,
+          "forgetting_rate_pct": 0,
+          "historical_fdr_pct": 100,
+          "historical_far_pct": 0.75,
+          "current_fdr_pct": 100,
+          "current_far_pct": 0.8,
+          "control_limit": 0.2788701261216886
+        },
+        "elapsed_seconds": 0,
+        "reused_from_cache": true
+      }
+    }
+  ]
+}

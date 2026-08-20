@@ -1,0 +1,74 @@
+  17568                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+
+       Incremental Rank Continual Dictionary Learning
+             for Multimode Process Monitoring
+                 With Continually Emerging
+                     Operational Mode
+      Keke Huang , Weiyi Feng, Zixuan Chen, Dehao Wu , Chunhua Yang , Fellow, IEEE, and Weihua Gui
+
+
+     Abstract—Modern industrial processes typically operate under                  industrial processes typically operate under variable conditions
+  variable conditions due to fluctuations in raw materials and pro-                and traditional online updating monitoring methods struggle to
+  duction loads. Consequently, accurate monitoring across multiple                 adapt to processes where operational modes frequently vary, as
+  operational modes is essential for process optimization. Although                they often suffer from catastrophic forgetting when the model is
+  some global modeling based methods have been proposed, they                      updated to adapt to new modes continually, this article proposes
+  struggle to adapt to the continual emergence of new modes.                       a zero-forgetting continual dictionary learning method for multi-
+  On the other hand, online updating monitoring methods often                      mode process monitoring with continually emerging operational
+  suffer from “catastrophic forgetting”, i.e., they lose the ability               mode. The proposed method can capture the intrinsic features
+  to represent historical modes. To address these challenges, this                 of different modes by low-rank matrices, allowing dictionary to
+  article proposes a multimode process monitoring method based                     retain and adaptively fuse the knowledge of historical and new
+  on Incremental Rank Continual Dictionary Learning (IRCDL).                       modes, so as to realize accurate monitoring of multimode process.
+  The method integrates the incremental learning framework based                   Extensive experiments show that the proposed method has the
+  on low-rank matrix augmentation with the adaptive weight                         state-of-the-art continual learning ability and process monitoring
+  selector, allowing the dictionary to retain the knowledge of                     performance, it can maintain the monitoring performance for
+  both historical and new modes. Specifically, to address the                      historical modes after updating while it is difficult for other
+  issue of information redundancy in overcomplete dictionaries,                    methods. Above all, it is verified as suitable for multimode process
+  an innovative dictionary construction method based on low-                       monitoring.
+  rank matrices weighting is proposed. Using low-rank matrices as
+  the fundamental units for dictionary construction, this method                     Index Terms—Multimode process monitoring, zero-forgetting,
+  accurately captures the intrinsic features of different modes while              low-rank decomposition, dictionary learning.
+  significantly reducing redundant parameters. Then, to handle
+                                                                                                          I. I NTRODUCTION
+  the continual emergence of new modes, an incremental learning
+  framework based on low-rank matrix augmentation is developed.
+  This framework continually adds new low-rank matrices to learn
+  representations of new modes, while keeping the historical low-
+                                                                                   I  N INDUSTRIAL landscape, as production scales expand,
+                                                                                      industrial systems become increasingly complex, and the
+                                                                                   coupling between various subsystems becomes tighter. As a
+  rank matrices intact to maintain “zero-forgetting” of historical                 result, even a minor fault in a single unit can potentially disrupt
+  modes, thereby enabling accurate monitoring of multimode
+  processes. Finally, an adaptive weight selector is designed to                   the entire system, leading to significant economic losses and
+  automatically optimize the weights of low-rank matrices, thereby                 even casualties. Consequently, there is a growing demand for
+  enhancing the representation of different modes and significantly                enhanced stability and safety in industrial processes. Process
+  improving the performance of multimode monitoring. Exten-                        monitoring provides real-time insights into the current status of
+  sive experiments have demonstrated that the proposed method                      industrial operations and alerts operators to address potential
+  achieves state-of-the-art continual learning capabilities (i.e., “zero
+  forgetting”) and exceptional process monitoring performance.                     faults, which plays a crucial role in ensuring the safe and
+                                                                                   stable operation of industrial processes [1], [2], [3], [4].
+     Note to Practitioners—Motivated by the fact that the real                     Currently, process monitoring methods are categorized into
+                                                                                   three types: model-based method, knowledge-based method,
+    Received 4 September 2024; revised 6 January 2025 and 4 May 2025;              and data-driven method. The model-based method establishes
+  accepted 21 June 2025. Date of publication 24 June 2025; date of current
+  version 8 July 2025. This article was recommended for publication by             monitoring models based on the underlying physical prin-
+  Associate Editor R. Jin and Editor K. Liu upon evaluation of the reviewers’      ciples, which is suitable for some industrial processes with
+  comments. This work was supported in part by the National Key Research           complete theoretical basis [5]. The knowledge-based method
+  and Development Program of China under Grant 2022YFB3304900, in part by
+  the National Natural Science Foundation of China under Grant 92467107 and        uses expert knowledge and experience to realize process
+  Grant 62394340, in part by the Scientific Research Innovation Capability         monitoring, and its monitoring effect mainly depends on the
+  Support Project for Young Faculty under Grant ZYGXQNJSKYCXNLZCXM-                accuracy and reliability of knowledge and experience [6].
+  I27, and in part by the Science and Technology Innovation Program of Hunan
+  Province under Grant 2024RC1006. (Corresponding author: Zixuan Chen.)            However, as the complexity of industrial systems increases,
+    The authors are with the School of Automation, Central South                   accurate physical models and knowledge models are hard to
+  University, Changsha 410083, China (e-mail: huangkeke@csu.edu.cn;                obtain, making these two methods difficult to apply.
+  fengweiyi@csu.edu.cn;       chenzixuan@csu.edu.cn;    wudehao@csu.edu.cn;
+  ychh@csu.edu.cn; gwh@csu.edu.cn).                                                   Data-driven methods typically do not rely on first-principles
+    Digital Object Identifier 10.1109/TASE.2025.3582733                            or process knowledge. Due to their flexible modeling
+                1558-3783 © 2025 IEEE. All rights reserved, including rights for text and data mining, and training of artificial intelligence and
+                          similar technologies. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                        See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

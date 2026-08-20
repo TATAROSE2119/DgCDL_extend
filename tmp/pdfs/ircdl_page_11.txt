@@ -1,0 +1,63 @@
+  17578                                                                    IEEE TRANSACTIONS ON AUTOMATION SCIENCE AND ENGINEERING, VOL. 22, 2025
+
+
+
+                                                                                                                 TABLE III
+                                                                                            P ROCESS M ONITORING I NDEXES OF THE F OUR M ETHODS
+
+
+
+
+  Fig. 9. Structure of the roasting process.
+                                                                                   by bed layer deposition anomaly—caused by impurities or
+  and time. Additionally, LCDL needs to reuse historical modes                     insufficient airflow, leading to temperature/pressure fluctu-
+  data, and problems such as data imbalance can lead to a                          ations, reduced efficiency, or even shutdown risks. These
+  decrease in the performance of dictionary monitoring. There-                     faulty samples were incorporated into the test dataset, result-
+  fore, LCDL is only suitable for scenarios with a fixed number                    ing in 3000 training samples and 2000 test samples in
+  of modes. JMSDL, as an online updating method, has a faster                      total.
+  training speed compared with LCDL. Furthermore, it does                             (2) Offline modeling: In this stage, the training data from
+  not require historical data for training, which makes it more                    three modes are used to train DL, JMSDL, LCDL, and
+  suitable for processes with continually emerging operational                     IRCDL models. Each dictionary has the same size, and the
+  modes.                                                                           number of dictionary atoms is 100. The confidence level of
+     Compared with the other two methods, IRCDL reduces the                        all methods is 0.99 and the sparsity of each method is 5. The
+  redundant parameters of overcomplete dictionary significantly                    hyperparameters λ of JMSDL are 10,20. The hyperparameters
+  by low-rank decomposition. It establishes a lightweight dictio-                  of LCDL α and β are 4.0 and 2.0 respectively. The initial
+  nary learning framework. Assuming the size of the dictionary                     rank and incremental rank of IRCDL are 3 and 1 respectively.
+  is m×n and the incremental rank is 1, the required optimization                  D1 , D2 , D3 of DL, JMSDL and LCDL, U1 ∼ U3 , V1 ∼ V3
+  parameters in a training phase can be reduced to m+n through                     of IRCDL are obtained in order after three training phases,
+  low rank decomposition. Fig. 8 demonstrates that IRCDL                           where the subscript indicates the corresponding training
+  has much lower cumulative optimization parameters and time                       phase.
+  compared with the other two methods. Moreover, the monitor-                         (3) Online monitoring: in this stage, we use D3 of DL,
+  ing result shows that IRCDL has a higher average monitoring                      JMSDL, LCDL and U3 , V3 of IRCDL to monitor the test
+  accuracy. The lightweight dictionary learning architecture of                    data. The process monitoring indexes of the four methods
+  IRCDL significantly improves the model’s update efficiency                       are shown in Table III. It can be seen that all the four
+  without sacrificing monitoring accuracy.                                         methods can effectively detect faults. However, DL has a high
+                                                                                   FAR as it suffers catastrophic forgetting and cannot represent
+  B. Industrial Roasting Process Case                                              the historical data well, leading to low average monitoring
+     To verify the monitoring performance in real industrial                       accuracy. LCDL may not adequately represent all modes,
+  process based on IRCDL, this article performs experiments                        resulting in a decrease in average monitoring accuracy. JMSDL
+  by using data from a real roasting process of a zinc smelting                    and IRCDL have good monitoring performance of all modes.
+  plant. The structure of the roasting process is shown in                         However, JMSDL exhibits higher FAR for historical modes
+  Fig. 9. The roasting process, oxidizing the zinc concentrate                     due to a small amount of forgetting, resulting in slightly worse
+  at high temperature in the fluidized bed furnace to convert                      monitoring performance compared with IRCDL.
+  insoluble zinc sulfide into zinc oxide soluble in weak acid,                        2) Zero-Forgetting Experiment: Similar to the numerical
+  is a typical multimode industrial process, including healthy                     simulation case, to verify the effect of IRCDL’s zero-forgetting
+  condition, efficient condition, over-decomposition condition,                    feature on process monitoring performance, the monitoring
+  etc. The roasting process experiment verifies superiority of                     performance of IRCDL, DL and JMSDL in each training phase
+  IRCDL in real process monitoring from process monitoring                         are compared, the average monitoring accuracy and forgetting
+  performance and zero-forgetting feature.                                         rate are used as evaluation indexes. We use D1 ∼ D3 of DL,
+     1) Process Monitoring Experiment: To verify the supe-                         JMSDL and U1 ∼ U3 , V1 ∼ V3 of IRCDL to monitor the test
+  riority of IRCDL in process monitoring performance, the                          data and calculate the evaluation indexes in order.
+  evaluation indexes of IRCDL, DL, LCDL and JMSDL, includ-                            The monitoring results are shown in Fig. 10 and the
+  ing FDR, FAR and average monitoring accuracy, are used to                        average monitoring accuracy and forgetting rate are shown
+  compared. The detailed experimental steps are as follows:                        in Table IV. The results show that DL almost forget the
+     (1) Data collection: We collected 25-dimensional variables                    representation of historical modes completely every time it is
+  from a real roasting process, including temperature, pressure,                   updated, which leads to the deterioration of monitoring effect
+  etc. Three modes are selected as normal samples where mode                       on historical modes. The catastrophic forgetting of JMSDL
+  1 to 3 represent healthy condition, efficient condition and                      is greatly reduced by regularization, and its average monitor-
+  under-oxidation condition respectively. Each mode consists                       ing accuracy is gradually improved with continual learning.
+  of 1000 training samples and 500 test samples. Additionally,                     IRCDL can effectively learn the representation of new modes
+  500 faulty samples were collected from processes affected                        while maintaining zero-forgetting representation of historical
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

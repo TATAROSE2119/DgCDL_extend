@@ -1,0 +1,38 @@
+                                                     中国科学 : 信息科学 在审文章           14
+
+
+
+
+                           (a) EaLDL                                                             (b) GILDL
+
+
+
+
+                          (c) DMCDL                                                            (d) MNSDIPCA
+
+
+
+
+                                                               (e) DgCDL
+
+                                   图 5 FCC 过程中不同方法的监测结果比较.
+             Figure 5 Comparison of monitoring results obtained by different methods on the FCC process.
+
+
+参考文献
+1   Zhou P, Zeng Y Y, Zhang Y, et al. Multivariable time series anomaly detection based on cross spatial-temporal attention mechanism. Sci
+    Sin Inform, 2025, 55: 1157–1176 [周平, 曾扬洋, 张宇, 等. 基于跨时空注意力机制的多变量时间序列异常检测. 中国科学: 信息科学, 2025, 55:
+    1157–1176]
+2   Ma X, Chen T, Wang Y. Dynamic process monitoring based on dot product feature analysis for thermal power plants. IEEE/CAA J
+    Autom Sin, 2025, 12: 563–574
+3   Wang Z B, Fan Y P. Density-based structure preserving projections process monitoring model for fused magnesia smelting process. IEEE
+    Trans Ind Inf, 2023, 19: 9654–9666
+4   Yu J X, Ye L J, Zhou L, et al. Dynamic process monitoring based on variational bayesian canonical variate analysis. IEEE Trans Syst
+    Man Cybern Syst, 2022, 52: 2412–2422
+5   Melo A, Câmara M M, Pinto J C. Data-driven process monitoring and fault diagnosis: A comprehensive survey. Processes, 2024, 12: 251
+6   Huang K K, Wei K, Zhou L F, et al. Multimode process monitoring and mode identification based on multiple dictionary learning. IEEE
+    Trans Instrum Meas, 2021, 70: 1–12
+7   Zhang J X, Zhou D H, Chen M Y, et al. Data-driven anomaly monitoring methods for multimode processes: overview and perspectives.
+    Sci Sin Inform, 2023, 53: 2087–2106 [张景欣, 周东华, 陈茂银, 等. 数据驱动的多工况过程异常监测方法: 综述与展望. 中国科学: 信息科学, 2023,
+    53: 2087–2106]
+

@@ -1,0 +1,80 @@
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                            17579
+
+
+
+                                                                                      and the improvement of lightweight dictionary learning archi-
+                                                                                      tecture on model updating efficiency. The result shows that
+                                                                                      IRCDL has the state-of-the-art continual learning ability and
+                                                                                      process monitoring performance. This study assumes direct
+                                                                                      parametric variations between different modes. However, grad-
+                                                                                      ual transitions between modes also common in practice, and
+                                                                                      pose significant monitoring challenges due to their potential to
+                                                                                      degrade model integrity. These considerations motivate future
+                                                                                      development of robust mode transition monitoring solutions.
+
+                                                                                                                   R EFERENCES
+                                                                                      [1]  S.-K.-S. Fan, C.-Y. Hsu, D.-M. Tsai, F. He, and C.-C. Cheng,
+                                                                                           “Data-driven approach for fault detection and diagnostic in semicon-
+                                                                                           ductor manufacturing,” IEEE Trans. Autom. Sci. Eng., vol. 17, no. 4,
+                                                                                           pp. 1925–1936, Oct. 2020.
+                                                                                      [2] S. Windmann, “Data-driven fault detection in industrial batch processes
+                                                                                           based on a stochastic hybrid process model,” IEEE Trans. Autom. Sci.
+                                                                                           Eng., vol. 19, no. 4, pp. 3888–3902, Oct. 2022.
+  Fig. 10. Monitoring results of three methods in different training phases.          [3] Z. Chai and C. Zhao, “A fine-grained adversarial network method for
+  From left to right are phase 1 to 3. The blue part and the green part are the            cross-domain industrial fault diagnosis,” IEEE Trans. Autom. Sci. Eng.,
+  reconstruction errors of normal samples and fault samples respectively, and              vol. 17, no. 3, pp. 1432–1442, Jul. 2020.
+  the red line is the normalized control limit. (a)∼(c), (e)∼(h), (g)∼(h) represent   [4] Y. Liao et al., “PPDM++: Parallel point detection and matching for fast
+  the monitoring results of DL, JMSDL, IRCDL, respectively.                                and accurate HOI detection,” IEEE Trans. Pattern Anal. Mach. Intell.,
+                                                                                           vol. 46, no. 10, pp. 6826–6841, Oct. 2024.
+                                                                                      [5] N. Shlezinger, J. Whang, Y. C. Eldar, and A. G. Dimakis, “Model-based
+                                    TABLE IV                                               deep learning,” Proc. IEEE, vol. 111, no. 5, pp. 465–499, May 2023.
+         AVERAGE M ONITORING ACCURACY AND F ORGETTING R ATE                           [6] J. Ma and J. Zhang, “Progress of process monitoring for the multi-mode
+                                                                                           process: A review,” Appl. Sci., vol. 12, no. 14, p. 7207, Jul. 2022.
+                                                                                      [7] X. Ma, Y. Si, Y. Qin, and Y. Wang, “Fault detection for dynamic pro-
+                                                                                           cesses based on recursive innovational component statistical analysis,”
+                                                                                           IEEE Trans. Autom. Sci. Eng., vol. 20, no. 1, pp. 310–319, Jan. 2023.
+                                                                                      [8] V. Nasir and F. Sassani, “A review on deep learning in machining and
+                                                                                           tool monitoring: Methods, opportunities, and challenges,” Int. J. Adv.
+                                                                                           Manuf. Technol., vol. 115, nos. 9–10, pp. 2683–2709, Aug. 2021.
+                                                                                      [9] M. Zhao, J. Jiao, and J. Lin, “A data-driven monitoring scheme for
+                                                                                           rotating machinery via self-comparison approach,” IEEE Trans. Ind.
+                                                                                           Informat., vol. 15, no. 4, pp. 2435–2445, Apr. 2019.
+                                                                                      [10] Y. Fu, J. Ding, and X. Xu, “Low-rank multimanifold embedding learning
+                                                                                           for multimode process monitoring,” IEEE Trans. Ind. Informat., vol. 20,
+                                                                                           no. 3, pp. 3468–3477, Mar. 2024.
+                                                                                      [11] Q. Chen and Y. Wang, “Key-performance-indicator-related state mon-
+                                                                                           itoring based on kernel canonical correlation analysis,” Control Eng.
+                                                                                           Pract., vol. 107, Feb. 2021, Art. no. 104692.
+                                                                                      [12] Q. Lu, B. Jiang, R. B. Gopaluni, P. D. Loewen, and R. D. Braatz, “Sparse
+  modes. As JMSDL has some forgetting phenomenon, the final                                canonical variate analysis approach for process monitoring,” J. Process
+  monitoring performance of JMSDL is slightly worse than that                              Control, vol. 71, pp. 90–102, Nov. 2018.
+  of IRCDL.                                                                           [13] Y. Dong and S. J. Qin, “A novel dynamic PCA algorithm for dynamic
+                                                                                           data modeling and process monitoring,” J. Process Control, vol. 67,
+                                                                                           pp. 1–11, Jul. 2018.
+                              V. C ONCLUSION                                          [14] J. Zhu, Z. Ge, and Z. Song, “Non-Gaussian industrial process monitoring
+                                                                                           with probabilistic independent component analysis,” IEEE Trans. Autom.
+     Modern industrial processes usually operate under different                           Sci. Eng., vol. 14, no. 2, pp. 1309–1319, Apr. 2017.
+  modes due to variations in raw materials and production                             [15] M. Qui nones-Grueiro, A. Prieto-Moreno, C. Verde, and O. Llanes-
+                                                                                           Santiago, “Data-driven monitoring of multimode continuous processes:
+  loads, and there are often substantial differences between                               A review,” Chemometrics Intell. Lab. Syst., vol. 189, pp. 56–71, Jun.
+  different modes. Aiming at the serious catastrophic forgetting                           2019.
+  in long term tasks with various modes, this article proposes                        [16] R. Jin and K. Liu, “Multimode variation modeling and process monitor-
+                                                                                           ing for serial–parallel multistage manufacturing processes,” IIE Trans.,
+  a multimode process monitoring method based on Incre-                                    vol. 45, no. 6, pp. 617–629, Jun. 2013.
+  mental Rank Continual Dictionary Learning (IRCDL). The                              [17] J. Guo, X. Wang, and Y. Li, “KNN based on probability density for fault
+  proposed method captures the intrinsic features of different                             detection in multimodal processes,” J. Chemometrics, vol. 32, no. 7,
+                                                                                           p. 3021, Jul. 2018.
+  modes accurately through low-rank matrix, and integrates the                        [18] K. Peng, K. Zhang, B. You, and J. Dong, “Quality-related prediction
+  incremental learning framework based on low-rank matrix                                  and monitoring of multi-mode processes using multiple PLS with
+  augmentation with adaptive weight selector, establishing                                 application to an industrial hot strip mill,” Neurocomputing, vol. 168,
+                                                                                           pp. 1094–1103, Nov. 2015.
+  a zero-forgetting dictionary learning architecture. By automat-                     [19] J. Yu and S. J. Qin, “Multimode process monitoring with Bayesian
+  ically fusing knowledge, the dictionary can represent different                          inference-based finite Gaussian mixture models,” AIChE J., vol. 54,
+  modes adaptively and eliminate the dependence on the simi-                               no. 7, pp. 1811–1829, 2008.
+                                                                                      [20] K. Huang, Y. Wu, C. Yang, G. Peng, and W. Shen, “Structure dictionary
+  larity of different modes, realizing the precise monitoring of                           learning-based multimode process monitoring and its application to
+  multimode process. Extensive experiments verify the positive                             aluminum electrolysis process,” IEEE Trans. Autom. Sci. Eng., vol. 17,
+  effect of zero-forgetting feature on monitoring performance                              no. 4, pp. 1989–2003, Oct. 2020.
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

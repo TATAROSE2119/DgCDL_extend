@@ -1,0 +1,10 @@
+{错误使用 figure
+-nojvm 启动选项下不支持此功能。
+
+出错 step5_plot_forgetting_comparison_number (第 44 行)
+    fig = figure('Visible', 'off', 'Color', 'w', ...
+
+出错 run_all_forgetting_number (第 37 行)
+    step5_plot_forgetting_comparison_number();
+} 
+ERROR: MATLAB error Exit Status: 0x00000001

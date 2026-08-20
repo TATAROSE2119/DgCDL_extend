@@ -1,0 +1,6 @@
+Parameter,Value
+K,60
+sparsity,3
+n_iter,50
+lambda,0.1000
+energy_thresh,0.95

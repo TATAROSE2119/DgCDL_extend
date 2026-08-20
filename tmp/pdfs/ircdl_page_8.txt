@@ -1,0 +1,86 @@
+  HUANG et al.: IRCDL FOR MULTIMODE PROCESS MONITORING WITH CONTINUALLY EMERGING OPERATIONAL MODE                                                           17575
+
+
+
+  Finally, use Kernel Density Estimation (KDE) method to                           [32] are introduced, whose intermediate variables can be
+  calculate the component control limit:                                           expressed as follows:
+                                  M     ˇ       ˇ!
+                                        ˇR − Rt ˇ                                                                         TPt, j + TNt, j
+                             1 X                                                                                          at, j =                           (29)
+                  ft (R) =           K        i
+                                                    (23)                                                                        Test
+                            Mh             h                                                                                     j
+                                 i=1
+                                                                                                       ft, j = max ai, j − at, j , ∀ j < t                  (30)
+                                      α
+                  Z Rtrt                                                                                      i∈[1,t−1]
+                         ft (R) dR =                (24)
+                    −∞                2                                            where t means that the index is calculated using the t-th model
+  where h denotes bandwidth that can be automatically selected.                    Dt and j denotes Mode j . Test j is the total number of Mode j
+   f (R) and K (x) denote density function and Gaussian kernel                     monitoring data, and TP, TN represent the number of correctly
+  function, respectively. The component control limit Rtrt of                      detected normal samples and faulty samples respectively. at, j
+  mode t can be calculated according to (24) as the appropriate                    denotes the monitoring accuracy of Mode j data monitored
+  confidence level α is given. Every time the low-rank matrix is                   by Dt . ft, j denotes the forgetting measure that reflects the
+  updated, the component control limit of new mode needs to be                     maximum difference in monitoring performance between Dt
+  calculated, and there is no need to recalculate the component                    and historical models. Once the above variables are calculated,
+  control limits of historical modes.                                              the average monitoring accuracy and the average forgetting
+      The fault detection can be performed after calculating the                   rate can be expressed as follows:
+  component control limits. Firstly, construct the dictionaries by                                                           n
+                                                                                                                   1X
+  using weight selector according to (3). Secondly, reconstruct                                               At =        at, j                             (31)
+                                                                                                                   n
+  the monitoring data and calculate the reconstruction error of it,                                                ˇ
+                                                                                                                      j=1
+                                                                                                                                       ˇ
+  the mode of the monitoring data can be identified according to                                                   ˇ
+                                                                                                                   ˇ 1 X   t−1         ˇ
+                                                                                                              Ft = ˇ
+                                                                                                                                       ˇ
+  (20). Finally, we can determine whether the data is faulty by                                                    ˇ            ft, j ˇˇ                    (32)
+  comparing the reconstruction error and the component control                                                     ˇt − 1           j=1ˇ
+  limit. It is tedious to draw the monitor charts as each mode
+                                                                                   where At denotes the average monitoring accuracy of all modes
+  has a different control limit. Therefore, the overall statistic
+                                                                                   data monitored by the t-th model, and it is also used as a com-
+  normalized reconstruction error is defined for fault detection
+                                                                                   prehensive index to evaluate process monitoring performance.
+  as follows:
+                                     Rt                                            Ft denotes the average forgetting rate that represents the
+                             nRE =                            (25)                 average forgetting measure of the t-th model, which directly
+                                   Rtrt
+                                                                                   reflects the forgetting degree of the model. The closer the
+  where t denotes the monitoring data is identified as Modet .                     average forgetting rate is to 0, the lower the forgetting degree
+  Only the monitoring statistic is less than 1, we consider the                    of the model.
+  monitoring data is normal.                                                          In this article, advanced multimode process monitoring
+                                                                                   methods are selected for comparison, including traditional dic-
+                    IV. I LLUSTRATIVE E XAMPLES                                    tionary learning (DL), LCDL [21], [33] and JMSDL [27]. DL
+     In this section, numerical simulation and real roasting                       performs the KSVD algorithm to update the dictionary without
+  process experiments are performed to illustrate the superiority                  any methods for prevent catastrophic forgetting. LCDL is
+  of the proposed method. To evaluate the process monitoring                       a global modeling method, which performs label consistent
+  performance, two indexes, fault detection rate (FDR) and false                   KSVD (LC-KSVD) algorithm for dictionary learning. LCDL
+  alarm rate (FAR) [27], are introduced:                                           needs to use extra space to store historical data and reuse it
+                                                                                   to retrain the dictionary when the model needs to be updated.
+                                 FP                                                JMSDL is a novel proposed online updating method, which
+                 FAR =                       × 100%          (26)
+                        Number of Testdata                                         ensures the similarity of dictionary before and after updating
+                                 TN                                                by regularization, effectively alleviating the catastrophic for-
+               FDR =                         × 100%          (27)
+                        Number of Testdata                                         getting of dictionary. To ensure the statistical reliability of the
+  where FP and TN are the number of normal samples which                           results, 5 independent repeated experiments were conducted
+  are detected as fault and faulty samples that are detected as                    under identical conditions, and the mean of all the results was
+  fault, respectively. The higher FDR and lower FAR indicate                       calculated as the final results for comparison.
+  better process monitoring performance.
+     In addition, to evaluate the mode-identification performance                  A. Numerical Simulation Case
+  of IRCDL, the accuracy of mode-identification is defined as
+  follows:                                                                            To demonstrate the superiority of IRCDL in multimode
+                                                                                   process monitoring, the numerical simulation experiment ver-
+                                 T
+                Acc =                       × 100%           (28)                  ifies the method from three aspects: process monitoring
+                        Number of Testdata                                         performance, zero-forgetting feature and lightweight dictio-
+  where T denotes the number of the data whose mode is                             nary learning architecture.
+  identified correctly.                                                               1) Process Monitoring Experiment: To verify the superior-
+     To evaluate continual learning ability, two indexes: the                      ity of IRCDL in multimode process monitoring performance,
+  average monitoring accuracy and the average forgetting rate                      the process containing four modes is monitored by IRCDL,
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:30:07 UTC from IEEE Xplore. Restrictions apply.
+

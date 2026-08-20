@@ -1,0 +1,50 @@
+                                                 中国科学 : 信息科学 在审文章         10
+
+
+
+                             表 1 数值仿真实验中不同方法的 NMSE 和 PSD 比较.
+                Table 1 Comparison of NMSE and PSD for different methods in the numerical simulation.
+指标               EaLDL           GILDL          DMCDL           w/o Both          w/o PSP         w/o AAR            DgCDL
+NMSE              47.10           24.22          20.84            13.81               5.64          21.59            3.42
+     ◦
+PSD/( )            6.46           5.71            2.19             0.79               0.30           0.36            0.23
+
+
+
+
+           (a) EaLDL                      (b) GILDL                       (c) DMCDL                 (d) MNSDIPCA
+
+
+
+
+       (e) DgCDL w/o Both             (f) DgCDL w/o AAR             (g) DgCDL w/o PSP                 (h) DgCDL
+
+                                 图 4 数值仿真实验中不同方法及消融变体的监测结果.
+          Figure 4 Monitoring results of different methods and ablation variants in the numerical simulation case.
+
+
+
+     为验证 AAR 与 PSP 协同作用的必要性, 除与 EaLDL、GILDL 和 DMCDL 进行对比外, 进一步设置 3
+种 DgCDL 消融变体, 包括: 1) w/o Both, 通过同时移除 AAR 和 PSP 模块; 2) w/o PSP, 仅移除 PSP 模块;
+3) w/o AAR, 仅移除 AAR 模块. 各方法在 NMSE 和 PSD 指标上的结果如表1所示.
+
+     由表1可知, DgCDL 取得了最低的平均 NMSE 和平均 PSD 指标, 分别为 3.42 和 0.23◦ , 整体优于消融变
+体及对比方法. 其中, w/o Both 的 NMSE 达到 13.81, 表明在缺少双重保护机制时, 字典更新过程中会产生较
+为显著的历史知识遗忘. 移除 AAR 后, w/o AAR 的 NMSE 显著增大至 21.59, 说明自适应原子替换能够有效
+保留具有较高历史贡献的字典原子, 并缓解微观层面的原子漂移. 相比之下, 移除 PSP 后, PSD 由 0.23◦ 增大
+至 0.30◦ , 表明主子空间保持机制能够进一步约束字典主子空间的几何偏移. EaLDL 和 GILDL 的 PSD 分别
+为 6.46◦ 和 5.71◦ , 显著高于 DgCDL, 说明其较强的历史约束限制了模型对当前工况主特征方向的适配. 综上,
+DgCDL 通过 AAR 与 PSP 的协同作用, 在微观原子保持与宏观子空间适应之间实现了更优的平衡.
+
+     不同方法的故障监测结果如图4所示，MNSDIPCA 的故障检测率最低, 仅为 88.52%. 作为基于 PCA
+的持续监测方法, 其难以及时跟踪工况切换引起的非平稳分布变化, 因而在最后一个工况中出现了较多漏检.
+GILDL 的误报率最高, 达到 1.16%, 故障检测率为 94.28%. 结合其较大的 PSD 可以看出, 过强的全局信息约
+束限制了模型对新工况正常数据分布的适应, 从而导致部分正常样本被误判为故障. DMCDL 的故障检测率和
+误报率分别为 97.88% 和 1.00%, 表明基于经验回放的知识保持效果在一定程度上受到存储样本代表性的影响.
+
+     在消融方法中, w/o AAR 和 w/o PSP 均取得了 100% 的故障检测率, 但误报率分别达到 1.00% 和 0.80%.
+w/o Both 的误报率较低, 为 0.56%, 但其故障检测率下降至 99.84%, 表明缺少保护约束虽有利于模型快速适
+应当前工况, 却会削弱对微弱故障特征的辨识能力. 完整 DgCDL 在保持 100% 故障检测率的同时, 将误报率
+控制在 0.76%, 优于 w/o AAR 和 w/o PSP. 上述结果表明, AAR 与 PSP 并非简单叠加, 而是通过微观原子更
+新与宏观子空间约束的协同作用, 构建了更准确且更稳健的正常工况监测边界.
+

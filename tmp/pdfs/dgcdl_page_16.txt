@@ -1,0 +1,46 @@
+                                                      中国科学 : 信息科学 在审文章          16
+
+
+
+     4655–4666
+39   Aharon M, Elad M, Bruckstein A. K-SVD: An algorithm for designing overcomplete dictionaries for sparse representation. IEEE Trans
+     Signal Process, 2006, 54: 4311–4322
+40   Parzen E. On estimation of a probability density function and mode. Ann Math Stat, 1962, 33: 1065–1076
+41   Qin S J. Survey on data-driven industrial process monitoring and diagnosis. Annu Rev Control, 2012, 36: 220–234
+42   Downs J, Vogel E. A plant-wide industrial process control problem. Comput Chem Eng, 1993, 17: 245–255
+43   Wang Y Q, Yin T X, Zhu S G, et al. FIGNN: Fuzzy inference-guided graph neural network for fault diagnosis in industrial processes.
+     IEEE Trans Instrum Meas, 2025, 74: 1–16
+44   Liu Z Y, Li C, He X. Evidential ensemble preference-guided learning approach for real-time multimode fault diagnosis. IEEE Trans Ind
+     Inf, 2024, 20: 5495–5504
+45   Cui M L, Ma X, Wang Y Q, et al. Fast sparse dynamic matrix estimation method with differential information for industrial process
+     monitoring. IEEE Trans Control Syst Technol, 2025, 33: 512–525
+
+
+Dual-guard Continual Dictionary Learning for Multi-mode Process
+Intelligent Monitoring
+Yan Pan†1 , Haopeng Yang†1 , Youqing Wang1 , Yunlong Xu1 , Tengfei Liu2 , Fangyu Li∗3 & Jipeng Guo∗1
+
+1. College of Information Science and Technology, Beijing University of Chemical Technology, Beijing 100029, China
+3. College of Artificial Intelligence, Beijing University of Technology, Beijing 100124, China
+3. School of Information Science and Technology, Beijing University of Technology, Beijing 100124, China
+* Corresponding author. E-mail: fangyu.li@bjut.edu.cn, guojipeng@buct.edu.cn
+† Equal contribution
+
+
+Abstract To resolve the stability-plasticity dilemma and the implicit feature subspace drift of incremental multi-mode
+process monitoring in intelligent manufacturing, this study proposes a Dual-guard Continual Dictionary Learning (DgCDL)
+framework. Unlike existing methods that rely on element-wise constraints or experience replay, DgCDL establishes a syn-
+ergistic hierarchical protection mechanism for both knowledge retention and adaptation from both micro and macro levels.
+Microscopically, an adaptive atom replacement strategy employs singular value decomposition to evaluate the importance
+of individual atoms. It selectively retains critical atoms from historical dictionary while incorporating high-contribution
+atoms from newly encountered conditions, thereby improving the knowledge compatibility of a capacity-limited dictionary
+across multiple operating conditions. Macroscopically, a principal subspace preservation regularization constrains changes
+in the principal subspace orientation of dictionary, suppressing global geometric structure drift during continual updates.
+Furthermore, the normalized mean square error and principal subspace deviation metrics are designed to explicitly quan-
+tify atomic drift and subspace rotation. Extensive experiments on the Tennessee Eastman process and an industrial fluid
+catalytic cracking unit verify that DgCDL could effectively mitigate catastrophic forgetting, yielding robust fault detection
+performance superior to state-of-the-art continual learning approaches.
+
+Keywords Multi-mode process monitoring, continual dictionary learning, catastrophic forgetting, principal subspace
+preservation, adaptive atom replacement
+
