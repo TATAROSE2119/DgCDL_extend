@@ -68,34 +68,40 @@ function plot_fdr_far_figures(groups, output_dir)
         fig = figure('Visible', 'on', 'Color', 'w', ...
             'Position', [120 + 25 * group_index, ...
             100 + 20 * group_index, 900, 650]);
-        ax = axes(fig);
+        % Reserve explicit margins for labels on both sides of yyaxis.
+        ax = axes(fig, 'Units', 'normalized', ...
+            'Position', [0.14, 0.13, 0.72, 0.82], ...
+            'PositionConstraint', 'innerposition');
         yyaxis(ax, 'left');
         p_fdr = errorbar(ax, x, fdr_mean, fdr_lower, fdr_upper, '-o', ...
-            'LineWidth', 1.8, 'MarkerSize', 7, 'CapSize', 6, ...
+            'LineWidth', 2.5, 'MarkerSize', 10, 'CapSize', 6, ...
             'MarkerFaceColor', [0.00, 0.45, 0.74], 'DisplayName', 'FDR');
-        ylabel(ax, 'Historical FDR (%)');
+        fdr_label = ylabel(ax, 'FDR(%)');
         yyaxis(ax, 'right');
         p_far = errorbar(ax, x, far_mean, far_lower, far_upper, '-s', ...
-            'LineWidth', 1.8, 'MarkerSize', 7, 'CapSize', 6, ...
+            'LineWidth', 2.5, 'MarkerSize', 10, 'CapSize', 6, ...
             'MarkerFaceColor', [0.85, 0.33, 0.10], 'DisplayName', 'FAR');
-        ylabel(ax, 'Historical FAR (%)');
+        far_label = ylabel(ax, 'FAR(%)');
         hold(ax, 'on');
         add_default_line(ax, group.default_value);
         hold(ax, 'off');
         format_parameter_axes(ax, group, x);
-        title(ax, ['Historical-Mode FDR and FAR: ', ...
-            parameter_title(group)], 'Interpreter', 'tex', ...
-            'FontWeight', 'bold');
+        position_y_axis_labels(fdr_label, far_label);
+        add_y_axis_headroom(ax);
+        % title(ax, ['Historical-Mode FDR and FAR: ', ...
+        %     parameter_title(group)], 'Interpreter', 'tex', ...
+        %     'FontWeight', 'bold');
         legend(ax, [p_fdr, p_far], {'FDR', 'FAR'}, ...
             'Location', 'northwest', 'FontName', 'Times New Roman');
 
         file_suffix = parameter_file_suffix(group);
         file_stem = ['number_parameter_sensitivity_fdr_far_', file_suffix];
-        savefig(fig, fullfile(output_dir, [file_stem, '.fig']));
-        exportgraphics(fig, fullfile(output_dir, [file_stem, '.png']), ...
-            'Resolution', 600);
+        % Finish laying out tick labels and both yyaxis labels before export.
         figure(fig);
         drawnow;
+        savefig(fig, fullfile(output_dir, [file_stem, '.fig']));
+        exportgraphics(fig, fullfile(output_dir, [file_stem, '.png']), ...
+            'Resolution', 600, 'BackgroundColor', 'white');
     end
 end
 
@@ -163,12 +169,77 @@ function format_parameter_axes(ax, group, x)
 % FORMAT_PARAMETER_AXES 统一敏感性子图格式。
     grid(ax, 'on');
     box(ax, 'on');
-    set(ax, 'FontName', 'Times New Roman', 'FontSize', 12);
+    set(ax, 'FontName', 'Times New Roman', 'FontSize', 16, ...
+        'TickLabelInterpreter', 'tex');
     if strcmp(group.x_scale, 'log')
         set(ax, 'XScale', 'log');
     end
     xticks(ax, x);
-    xlabel(ax, parameter_axis_label(group), 'Interpreter', 'tex');
+
+    % Explicit labels avoid missing characters in high-resolution PNGs.
+    % Keep powers-of-ten notation when the parameter uses a log scale.
+    if strcmp(group.x_scale, 'log')
+        exponents = log10(x);
+        if all(abs(exponents - round(exponents)) < 1e-10)
+            tick_labels = arrayfun(@(value) sprintf('10^{%d}', ...
+                round(value)), exponents, 'UniformOutput', false);
+        else
+            tick_labels = arrayfun(@(value) sprintf('%g', value), ...
+                x, 'UniformOutput', false);
+        end
+    else
+        tick_labels = arrayfun(@(value) sprintf('%g', value), ...
+            x, 'UniformOutput', false);
+    end
+    xticklabels(ax, tick_labels);
+    add_x_axis_padding(ax, group, x);
+    % xlabel(ax, parameter_axis_label(group), 'Interpreter', 'tex');
+end
+
+function add_x_axis_padding(ax, group, x)
+% ADD_X_AXIS_PADDING Keep endpoint ticks clear of the two y axes.
+    if numel(unique(x)) < 2
+        return;
+    end
+
+    if strcmp(group.x_scale, 'log')
+        log_limits = [min(log10(x)), max(log10(x))];
+        padding = 0.05 * diff(log_limits);
+        xlim(ax, 10 .^ [log_limits(1) - padding, ...
+            log_limits(2) + padding]);
+    else
+        data_limits = [min(x), max(x)];
+        padding = 0.05 * diff(data_limits);
+        xlim(ax, [data_limits(1) - padding, data_limits(2) + padding]);
+    end
+end
+
+function position_y_axis_labels(fdr_label, far_label)
+% POSITION_Y_AXIS_LABELS Fix yyaxis label locations for raster export.
+    set(fdr_label, 'Units', 'normalized', ...
+        'Position', [-0.12, 0.5, 0], ...
+        'HorizontalAlignment', 'center', ...
+        'VerticalAlignment', 'middle');
+    set(far_label, 'Units', 'normalized', ...
+        'Position', [1.12, 0.5, 0], ...
+        'HorizontalAlignment', 'center', ...
+        'VerticalAlignment', 'middle');
+end
+
+function add_y_axis_headroom(ax)
+% ADD_Y_AXIS_HEADROOM Prevent markers and error-bar caps touching the top.
+    yyaxis(ax, 'left');
+    add_current_axis_headroom(ax);
+    yyaxis(ax, 'right');
+    add_current_axis_headroom(ax);
+end
+
+function add_current_axis_headroom(ax)
+% ADD_CURRENT_AXIS_HEADROOM Add a small display-only margin above the data.
+    limits = ylim(ax);
+    span = max(diff(limits), eps);
+    upper_limit = limits(2) + max(0.05 * span, 0.05);
+    ylim(ax, [limits(1), upper_limit]);
 end
 
 function label = parameter_axis_label(group)
