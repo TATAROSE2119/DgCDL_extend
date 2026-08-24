@@ -82,5 +82,10 @@ function slssa_plot_monitoring(scores, control_limit, mode_boundaries, ...
     if nargin >= 7 && ~isempty(fig_path)
         savefig(figure_handle, fig_path);
     end
-    close(figure_handle);
+    drawnow;
+    if strcmpi(figure_visible, 'off')
+        close(figure_handle);
+    else
+        figure(figure_handle);
+    end
 end

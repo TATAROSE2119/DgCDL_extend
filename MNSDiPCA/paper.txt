@@ -1,0 +1,698 @@
+             IEEE TRANSACTIONS ON INDUSTRIAL INFORMATICS, VOL. 19, NO. 7, JULY 2023                                                                        8029
+
+
+
+
+             Monitoring Multimode Nonlinear Dynamic
+             Processes: An Efficient Sparse Dynamic
+             Approach With Continual Learning Ability
+              Jingxin Zhang , Maoyin Chen , Member, IEEE, and Xia Hong , Senior Member, IEEE
+
+
+    Abstract—Industrial processes generally operate under                                                     I. INTRODUCTION
+ multiple modes and a global monitoring approach, built
+                                                                                         O ENHANCE operation safety, data-driven process mon-
+ upon combining local models that are aimed at each mode,
+ requires complete data from all potential modes to be avail-
+ able. However, practical data are generated and collected
+                                                                                   T     itoring has attracted wide attention and acquired fruitful
+                                                                                   achievements [1], [2], [3], [4]. Industrial systems are essen-
+ in a steady stream, which makes it difficult if not impos-                        tially dynamic with internal variables’ relationship being non-
+ sible to process. This article proposes an efficient sparse
+ dynamic inner principal component analysis algorithm for                          linear [5], [6], [7]. Therefore, there are many research works
+ multimode nonlinear dynamic process monitoring, which                             devoted to nonlinear/dynamic process monitoring [6]. Canonical
+ aims to build a single monitoring model with continual                            variate analysis (CVA) established a state space model and was
+ learning ability for successive modes. To reduce the stor-                        applied to nonlinear dynamic process monitoring [6]. Dynamic
+ age and computational costs, only a few representative                            and static latent variables were extracted by dynamic inner
+ data from each mode are selected based on cosine simi-
+ larity and replayed for retraining when a new mode arrives,                       principal component analysis (DiPCA), which was utilized to
+ which are sufficient to reflect the operating condition of                        monitor linear dynamic processes [5].
+ each mode. Inspired by replay continual learning, data from                          Since industrial processes universally operate under multi-
+ all existing modes are preprocessed by their own statistics                       ple conditions, multimode process monitoring has experienced
+ and then regarded as a whole dataset, followed by build-                          rapid development [1], [8], [9]. It has been mentioned in [1] that
+ ing a single multimode monitoring model. The multimode
+ dynamic latent variables are extracted from data in raw                           multiple-model methods are the mainstream, where local models
+ format, via a vector autoregressive model. Therefore, the                         are built for each mode correspondingly or a global model is
+ proposed method is not constrained by the mode similarity,                        designed based on a weighted sum of local models [10], [11]. For
+ which makes it appropriate for diverse modes and conve-                           instance, the mixture of CVA (MCVA) constructed local CVA
+ nient for long-term monitoring tasks. Besides, the proposed                       models within the framework of the Gaussian mixture model and
+ method can deal with nonlinearity and a regularization term
+ is added to avoid the potential overfitting issue. Compared                       was applied to multimode dynamic process monitoring [11]. An
+ with state-of-the-art multimode monitoring methods, the ef-                       improved mixture of probabilistic principal component analy-
+ fectiveness of the proposed approach is demonstrated by                           sis (IMPPCA) [10] divided data into several clusters and was
+ a continuous stirred tank heater and a practical industrial                       applied to multimode monitoring [12], where a global model
+ system.                                                                           was constructed via a weighted combination of local principal
+   Index Terms—Alternating direction method of multipliers                         component analysis (PCA) models based on Bayesian inference.
+ (ADMM), multimode nonlinear dynamic process monitor-                              Moreover, a novel nonstationary discrete convolution kernel
+ ing, replay continual learning, sparse dynamic inner prin-                        was proposed to characterize the multimodality behavior [13],
+ cipal component analysis (SDiPCA).
+                                                                                   to overcome the limitations of radial basis function kernel for
+                                                                                   multimode processes. Furthermore, a Dirichlet process Gaussian
+    Manuscript received 12 June 2022; revised 24 August 2022; accepted             mixed model was investigated to identify the mode and non-
+ 27 September 2022. Date of publication 20 October 2022; date of cur-              linear features were extracted based on t-distributed stochastic
+ rent version 20 June 2023. This work was supported by the National
+ Natural Science Foundation of China under Grant 61873143, Grant                   neighbor embedding, and then, a monitoring index based on
+ 61973083, and Grant 62203107. Paper no. TII-22-2512. (Corresponding               support vector data description was designed for comprehensive
+ authors: Jingxin Zhang; Maoyin Chen.)                                             monitoring [14]. Those approaches require complete data from
+    Jingxin Zhang is with the School of Automation, Southeast University,
+ Nanjing 210096, China (e-mail: zjx18@tsinghua.org.cn).                            all possible modes indicating that the model may need to be
+    Maoyin Chen is with the Department of Automation, Tsinghua Univer-             retrained from scratch if a new mode is encountered, thus con-
+ sity, Beijing 100084, China (e-mail: mychen@tsinghua.edu.cn).                     suming expensive storage and computing resources. However,
+    Xia Hong is with the Department of Computer Science, School
+ of Mathematical, Physical and Computational Sciences, University of               diverse novel modes would appear continuously in future, and
+ Reading, Reading RG6 6AY, U.K. (e-mail: x.hong@reading.ac.uk).                    thus, it is intractable to collect complete data before learning in
+    This article has supplementary material provided by the au-                    industrial systems [1] and it may be unnecessary to build local
+ thors and color versions of one or more figures available at
+ https://doi.org/10.1109/TII.2022.3215971.                                         models for each mode. Aimed at the abovementioned issues, it is
+    Digital Object Identifier 10.1109/TII.2022.3215971                             valuable and meaningful to investigate an efficient monitoring
+
+                     1551-3203 © 2022 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                   See https://www.ieee.org/publications/rights/index.html for more information.
+
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+  8030                                                                         IEEE TRANSACTIONS ON INDUSTRIAL INFORMATICS, VOL. 19, NO. 7, JULY 2023
+
+
+
+  approach for multimode dynamic modes, where the model is                          monitor the current and previous modes accurately, without the
+  learned over time and implemented. Data from previous modes                       requirement of mode similarity.
+  are accumulated efficiently with limited storage resources.                          The contributions of this article are summarized as follows.
+     Recently, continual learning has attracted wide attention and                      1) This article proposes an efficient MNSDiPCA for multi-
+  been applied to image processing, which extracts features from                           mode nonlinear dynamic process monitoring, where data
+  an infinite stream of data and accumulates the acquired knowl-                           from diverse modes are collected over time and the model
+  edge for future learning [15], [16], [17]. Therefore, continual                          is retrained when a new mode arrives.
+  learning may provide an efficient solution for sequential modes,                      2) Compared with traditional multiple-model methods [1],
+  where complete data are not required before learning. The ma-                            [10], [11], data from all possible modes are not required
+  jor challenge is catastrophic forgetting, namely, the previously                         and only a few representative data are stored instead of all
+  learned knowledge may be overwritten and the performance                                 samples, which are preprocessed by its statistics and then
+  on a previous mode may degrade over time significantly when                              regarded as a whole dataset. In addition, a single model is
+  new modes arrive. There are diverse techniques on continual                              established for sequential modes without the requirement
+  learning [16], [17], including regularization [18], manipulat-                           of mode identification for online implementation.
+  ing data memory replay [19], and parameter isolation [20].                            3) Compared with current multimode monitoring methods
+  Regularization-based continual learning has already been uti-                            with continual learning ability [12], [21], [22], partial data
+  lized for multimode process monitoring [12], [21], [22], [23],                           from previous modes are stored and significant features
+  where a single model is updated continuously by extracting                               are extracted from the original data. Therefore, the pro-
+  new features while preserving the previously learned knowl-                              posed method is free from mode similarity, which allows
+  edge simultaneously. More specifically, a regularization term is                         it to monitor diverse modes and makes it appropriate for
+  designed to make the parameters close to the previous ones and                           long-term monitoring tasks.
+  one key point is to evaluate the importance of model parameters                      The rest of this article is organized as follows. Section II
+  accurately. For instance, a modified PCA was proposed in [21]                     introduces NSDiPCA for a single mode briefly and describes
+  and denoted as PCA–EWC, where the importance was measured                         the multimode problem. Section III describes the core of MNS-
+  by elastic weight consolidation (EWC) [18]. However, PCA–                         DiPCA for sequential modes and settles the optimization prob-
+  EWC requires that data follow Gaussian distribution and it is                     lem by alternating direction method of multipliers (ADMM).
+  generally intractable to calculate the Fisher information matrix                  In addition, the offline training and online monitoring phases
+  accurately. To overcome this drawback, a novel sparse PCA was                     are summarized. A continuous stirred tank heater (CSTH) and
+  presented and synaptic intelligence (SI) was adopted to evaluate                  a practical industrial system are employed to demonstrate the
+  the parameter importance [22]. Besides, sparse representation                     effectiveness of the proposed method in Section IV. Finally,
+  was utilized to enhance model interpretability and alleviate the                  Section V concludes this article.
+  catastrophic forgetting issue further [15]. To settle the dynamics
+  of data, a sparse DiPCA (SDiPCA) with continual learning                                                      II. PRELIMINARY
+  ability was presented [12], where modified SI (MSI) was investi-
+  gated to estimate the sensitivity of parameter changes to the loss.               A. System Model for Single-Mode Nonlinear Dynamic
+  This method was referred to as SDiPCA–MSI. However, the                           Process
+  performance would decrease suddenly when the modes are di-                           The proposed NSDiPCA seeks to extract dynamic latent
+  verse, which makes it only appropriate for short-term monitoring                  variables from observational data that contain the most dynamic
+  tasks [15]. Besides, PCA–EWC and SDiPCA–MSI ignore the                            variations. Let observational dataset be denoted as X = {xk },
+  nonlinear relationship among data. In practical systems, various                  k = 1, . . . , N , as time instance. N is the number of samples and
+  modes would appear in a steady stream, where variables are                        x ∈ Rm is a sample vector of m variables.
+  dynamic and nonlinear. Therefore, it is essential to investigate                     Generally, a prelearning step is conducted before training,
+  an efficient method to deal with diverse successive modes, with                   which can be represented by a mapping function F: x −→ φ(x),
+  limited computing and storage resources.                                          and φ(x) ∈ RM . There are many choices about φ and this step
+     Against this background, this article investigates an efficient                can also be regarded as unsupervised learning. For instance, φ
+  nonlinear dynamic monitoring method for successive modes,                         can be represented by autoencoder to filter out noise or thin plate
+  where data are generated and collected sequentially. First, a                     spline [24] to deal with nonlinearity. Similar to the work in [25],
+  nonlinear sparse DiPCA (NSDiPCA) algorithm is presented                           the following mapping function φ(x) is adopted to cope up with
+  to monitor a single nonlinear dynamic mode, where data are                        nonlinearity in this article:
+  mapped to a high-dimensional feature space and a regular-                                        
+  ization term is introduced to avoid the potential overfitting                         φ(x) = x2m , . . . , x21 , xm xm−1 , . . . , xm x1 , xm−1 xm−2 ,
+  issue. Then, motivated by replay continual learning, an efficient                                · · · , xm−1 x1 , . . . , x2 x1 , xm , . . . , x1 ] ∈ RM   (1)
+  multimode NSDiPCA (MNSDiPCA) is proposed for sequential
+                                                                                    where M = m +3m
+                                                                                                       2
+  modes, where representative data from each mode are stored and                                        2   and xi is the ith dimension of x, i =
+  combined with the current mode data for future training when                      1, . . . , m. For convenience, φ(x) is denoted as xφ . The high-
+  a new mode appears. Since significant features are extracted                      dimensional data are denoted as X φ ∈ RN ×M by using (1) and
+  from multimode data in raw format, the proposed method can                        the kth sample is denoted as xφ,k correspondingly.
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+ ZHANG et al.: MONITORING MULTIMODE NONLINEAR DYNAMIC PROCESSES: AN EFFICIENT SPARSE DYNAMIC APPROACH                                                       8031
+
+
+
+    Similar to DiPCA, NSDiPCA establishes a vector autoregres-                        Replay continual learning is adopted to alleviate the catas-
+ sive (VAR) model to extract the most predictable information                      trophic forgetting of a single model for successive modes [17],
+ and characterize the dynamic relationship. The latent variables                   [19], [26], where data in raw format or pseudosamples from a
+ are defined as                                                                    generative model are replayed when a new mode arrives and
+                                                                                   the model needs to be retrained. In this article, to decrease the
+                                 tk = xTφ,k w                              (2)
+                                                                                   storage and computational costs, a small amount of original
+ where w ∈ RM is the weight vector with the constraint w2 =                      data are selected from the past modes M1 , . . . , MK−1 , which
+ 1. Meanwhile, tk could also be depicted by a linear combination                   are sufficient to reflect the information of each mode and are
+ of the past ones, namely                                                          replayed for future learning. For sequential modes, a single
+                                  s
+                                                                                  model is built based on data from existing modes, including
+                          tk =          βj tk−j + rk                       (3)     the representative data from previous modes and normal data
+                                  j=1                                              from the current mode MK . Since dynamic latent features
+                                                                                   are extracted from data in raw format, MNSDiPCA is able
+ where rk is the Gaussian noise at kth instant, and s is the autore-
+                                                                                   to monitor multiple diverse modes accurately with acceptable
+ gressive order. Let β = [β1 · · · βs ]T , β2 = 1. According
+                                                                                   storage and computational costs.
+ to (2) and (3), the prediction of dynamic latent variables is
+ reformulated as
+                                                                                                               III. METHODOLOGY
+                         s
+                         
+                 t̂k =         xTφ,k−j wβj                                         A. Selection of Representative Data
+                         j=1                                                          The key idea of the proposed approach is to select previous
+                                                                                 data for retraining so model training datasets are interleaved
+                    = xTφ,k−1 · · · xTφ,k−s (β ⊗ w)
+                                                                                   with current mode and selected data from previous modes, to
+ where ⊗ denotes the Kronecker product. The covariance be-                         achieve continual learning ability of model. In order to achieve
+ tween tk and t̂k is maximized to extract the dynamic information,                 minimal/important datasets from previous modes, cosine simi-
+ namely                                                                            larity is adopted for data selection. If the cosine similarity Scos is
+            N
+                                                                                  higher than αsim , we regard that data have similar information.
+                                               
+                   wT xφ,k xTφ,k−1 · · · xTφ,k−s (β ⊗ w) .                 (4)     For arbitrary samples xi and xj , cosine similarity is calculated
+           k=s+1                                                                   by
+ Construct the matrices based on X φ
+                                                                                                                          xTi xj
+     (j)
+  X φ = [xφ,j xφ,j+1 · · · xφ,N −s+j−1 ]T , j = 1, . . . , s + 1                                               Scos =               .                        (8)
+                                                                                                                        xi  xj 
+                                                                           (5)
+                                                                                    The procedure of selecting data is summarized as follows.
+           (1) (2)     (s)
+      Z = Xφ Xφ · · · Xφ .                                                 (6)         1) Randomly select a sample xi from X, put it into X̃.
+ To avoid potential overfitting in (4) and alleviate catastrophic                      2) Randomly select a sample xj from X and calculate the
+ forgetting [15], the objective of NSDiPCA is reformulated as                             cosine similarity (8) between xj and every sample in X̃. If
+                                     T                                                  the similarity is lower than αsim , put it into X̃, otherwise,
+                                (s+1)
+  min J(w, β) = −wT X φ                  Z (β ⊗ w) + λ1 β T Dβ                            discard it.
+                                                                                       3) Repeat step 2) until X is null.
+    s.t. wT w = 1, β T β = 1                                               (7)
+ where D is a weighting matrix to make β sparse and λ1 is a                        B. Proposed MNSDiPCA for Multiple Modes
+ predefined regularization coefficient.
+    Define a recursively reduced dataset from X φ and extract l                       When the Kth mode arrives (K = 2, . . .), collect nor-
+ dynamic latent variables successively by optimizing the objec-                    mal data X 0K . Here, for the past K − 1 modes, a small
+                                                                                                                     0       0
+ tive (7). The estimation of s and l can refer to [5].                             amount of original data X̃ 1 , . . . , X̃ K−1 have been selected
+                                                                                   in Section III-A. X 0K and the selected data are normal-
+ B. Problem Statement                                                              ized to zero means and unit variances, which are denoted
+                                                                                   as X K and X̃ 1 , . . . , X̃ K−1 , respectively. Construct X K =
+    Define multiple modes MK , K = 1, 2, . . .. Let observational                                                      K
+                                                                                   {X̃ 1 , . . . , X̃ K−1 , X K } ∈ RN ×m and N K is the number of
+ data be denoted as X 0K ∈ RNK ×m and NK is the number of
+                                                                                   training samples. MNSDiPCA aims to build a single monitoring
+ samples in each mode MK . Traditional multimode process
+                                                                                   model on X K to monitor K modes simultaneously.
+ monitoring methods [9], [10], [11] need to store all normal
+                                                                                      Data X K are mapped to a high-dimensional feature space
+ data from each mode, which would consume expensive storage                                                                              K
+                                                                                   by using (1), which are denoted as X φ,K ∈ RN ×M . Sim-
+ resources. To our best knowledge, massive industrial data may                                                           (j)
+ contain limited effective information and it is not essential to                  ilar to (5) and (6), construct X φ,K (j = 1, . . . , s + 1) and
+                                                                                                (1)      (2)             (s)
+ store all historical data.                                                        Z K = [X φ,K X φ,K · · · X φ,K ]. For K modes, the objective
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+  8032                                                                         IEEE TRANSACTIONS ON INDUSTRIAL INFORMATICS, VOL. 19, NO. 7, JULY 2023
+
+
+
+  function of MNSDiPCA is designed as
+                                                                                     Algorithm 1: Solution of MNSDiPCA Based on ADMM.
+          JK (w, β, X φ,K )                                                           Require: Data X φ,K , l, s.
+                             T                                                      Ensure: Weight matrix W , loading matrix P and latent
+                        (s+1)
+            = −wT X φ,K          Z K (β ⊗ w) + λ1 β T Dβ                     (9)       score matrix T .
+                                                                                                         (j)
+                                                                                      1: Construct X φ,K (j = 1, . . . , s + 1) and Z K by (5)
+  with the constraint wT w = 1, β T β = 1. ADMM [27] in Sec-                              and (6), let g = 1.
+  tion III-C is utilized to settle the optimization issue (9) and the                 2: Initialize w0 and β 0 with unit vector, z 0w = w0 ,
+  parameters are iteratively updated.                                                     u0w = 0, z 0β = β 0 , u0β = 0, i = 0.
+     Replay methods store raw data [26], [28] or generate pseu-                       3: Extract the dynamic component one by one:
+  dosamples via a generative model [29], which are replayed to                            a) Calculate wi+1 , z i+1         i+1
+                                                                                                                 w and uw by (11) and (12);
+  alleviate forgetting when a new mode appears. Within the frame-                         b) Calculate β i+1 , z i+1
+                                                                                                                 β   and  u i+1
+                                                                                                                            β   by (14) and (15);
+  work of multivariate statistic analysis, it may be not appropriate                      c) Update the weighting matrix D by (16);
+  to train another separate generative model. To reduce the storage                       d) Calculate the objective function (9). Let i = i + 1,
+  space and computation, only limited data are selected based on                             return to step 3a) until convergence.
+  similarity and are sufficient to reflect the operating condition                    4: The optimal parameters are denoted as wg and β g , and
+  of each mode. Then, data from different modes are normalized                                                                           XT     X φ,K wg
+                                                                                             calculate the loading vector pg = wT X
+                                                                                                                                  φ,K
+                                                                                                                                    T                         .
+  by their means and variances, which are then integrated and                                                                            g    φ,K X φ,K w g
+
+  regarded as one mode. Since the processed data cover sufficient                      5:    Let tg = X φ,K wg , deflate X φ,K as
+  information from all existing modes, the single monitoring                                 X φ,K = X φ,K − X φ,K wg pTg and then
+                                                                                                      T
+  model could provide excellent performance for successive di-                                   (s+1)      (j)
+                                                                                               X φ,K      X φ,K is calculated by (17).
+  verse modes.
+                                                                                       6:    Let g = g + 1, return to step 2 until extracting l
+     In comparison, regularization-based methods introduce an
+                                                                                             dynamic components.
+  extra regularization term in the loss function to make the pa-
+                                                                                       7:    The parameters are denoted as W = [w1 · · · wl ],
+  rameters close to the previous ones and preserve significant
+                                                                                             P = [p1 · · · pl ], and T = [t1 · · · tl ]T .
+  features of previous modes. Therefore, they are effective for
+  multiple modes when data from different modes have a certain
+  degree of similarity [12], [21]. One key point is to accurately
+                                                                                    where
+  evaluate the importance of model parameters and select proper
+  hyperparameters, which would influence the monitoring per-                                                                             2
+  formance. However, if the modes are diverse, the previously                       JK (w, β i , X φ,K ) + ρw w − z iw + uiw 2
+  learned knowledge fails to provide valid information for future                                         T
+                                                                                                     (s+1)                                    2
+  new modes and the model needs to be retrained from scratch. The                     = −wT X φ,K             Z K β i ⊗ w + ρw w − z iw + uiw 2
+  proposed MNSDiPCA method is free from this constraint due
+                                                                                    and ρw is a regularization coefficient and predefined by users.
+  to algorithmic simplicity and replay mechanism for continual
+                                                                                    Taking the derivative with regard to w and let it be zero, then
+  learning, which makes it appropriate for long-term monitor-
+                                                                                                                                         −1
+  ing tasks. In addition, the estimated parameters are less than                      wi+1 = 2ρw Gβ,K + GTβ,K − 2ρw I M                       uiw − z iw          (12)
+  regularization-based methods, and thus require fewer manual
+                                                                                                                       (s+1)       (j)
+  intervention.                                                                     where Gβ,K = sj=1 (X φ,K )T X φ,K βj .
+                                                                                      2) Update parameters about β
+  C. Optimization Procedure by ADMM                                                                     arg min JK (wi+1 , β, X φ,K )
+                                                                                                            β
+     The parameters w and β are optimized alternatively [27].
+  The weighting matrix D is updated after each iteration. Assume                                                s.t. β T β = 1.                                   (13)
+  that the parameters wi , z iw , uiw , β i , z iβ , and uiβ are known              Here, ADMM has the form [27]
+  after ith iteration, the updating procedure at (i + 1)th iteration                                                                    
+                                                                                                                                        2
+  is described as follows                                                           β i+1 := arg min JK wi+1 , β, X φ,K +ρβ β−z iβ +uiβ 2
+                                                                                                    β
+     1) Update parameters about w
+                                                                                                  β i+1 + uiβ
+                       arg min JK w, β i , X φ,K                                    z i+1
+                                                                                      β   :=
+                           w                                                                     β i+1 + uiβ
+                                      T                                                                           2
+                               s.t. w w = 1.                               (10)
+                                                                                    ui+1
+                                                                                     β   := uiβ + β i+1 − z i+1
+                                                                                                            β .                                                   (14)
+  According to [27, Ch. 9], ADMM has the form
+                                                                                  where
+                                                       2
+   wi+1 := arg min JK (w, β i , X φ,K )+ρw w−z iw +uiw 2
+                   w                                                                                                                                2
+            wi+1 + uiw                                                                        JK wi+1 , β, X φ,K + ρβ β − z iβ + uiβ 2
+    z i+1
+      w :=                                                                                                       T
+           wi+1 + uiw 2                                                                        = − wi+1             GK β ⊗ wi+1 + λ1 β T D i β
+   ui+1   i
+    w := uw + w
+                i+1
+                    − z i+1
+                        w                                                  (11)                    + ρβ β − z iβ + uiβ 2
+                                                                                                                               2
+
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+ ZHANG et al.: MONITORING MULTIMODE NONLINEAR DYNAMIC PROCESSES: AN EFFICIENT SPARSE DYNAMIC APPROACH                                                       8033
+
+
+
+ where ρβ is a regularization parameter. Taking the derivative
+                                                                                    Algorithm 2: Offline Training Procedure of MNSDiPCA.
+ with regard to β and let it be zero, then
+                                                                                      1:   When the Kth mode arrives, collect normal data X 0K .
+         i+1           i           −1
+     β   = λ1 D + ρβ I s                                                                   Calculate the means μ̃1 , . . . , μ̃K−1 , μK and variances
+                                                                                                                          0         0
+                                                                                           Σ̃1 , . . . , Σ̃K−1 , ΣK of X̃ 1 , . . . , X̃ K−1 , X 0K . Data
+               1                 T
+                  I s ⊗ wi+1 GTK wi+1 + ρβ z iβ − uiβ                                      from each mode are normalized and denoted as
+               2
+                                                               (15)                        X̃ 1 , . . . , X̃ K−1 , X K .
+                                                                                      2:   Construct X K = {X̃ 1 , . . . , X̃ K−1 , X K }, map X K
+                           T
+                      (s+1)                                                                to a high-dimensional feature space and get X 0φ,K by
+ where GK = X φ,K                Z K and (I s ⊗ wi+1 )T GTK =
+                                                        T                               using (1).
+            T                            T
+      (s+1)      (1)    i+1          (s+1)      (s)   i+1                             3:   Calculate the mean μφK and variance ΣφK of X 0φ,K ,
+    X φ,K      X φ,K w       · · · X φ,K      X φ,K w        .
+                                                                                           and the normalized data are denoted as X φ,K .
+    3) Update D                                                                       4:   Conduct Algorithm 1 to settle the optimization issue
+                                                                                         (9), and get the parameters W , P , and T .
+                 D   i+1
+                           = diag di+1  i+1          i+1
+                                   1 , d2 , . . . , ds
+                                                                                      5:   Build a VAR model for latent variables and T s+1 is
+                                  1                                                        predicted by (20).
+                  di+1
+                   j   =                  , j = 1, . . . , s              (16)
+                              βji+1 +                                                6:   Perform PCA on prediction error matrix E in (24).
+                                                                                      7:   Calculate two test statistics by (22) and (25).
+ where  is a small positive value for numerical stability.                           8:   Calculate the corresponding thresholds by KDE.
+    The solution of MNSDiPCA is summarized in Algorithm                                                                               0
+ 1, where the dynamic components are acquired one by one.                             9:   Select the representative data X̃ K from X 0K
+ When K = 1, let X 1 = X 1 and the aforementioned solution                                 according to Section III-A.
+ is also applied. Note that we only need to map the original
+ data into a high-dimensional feature space once. When g ≥ 2,
+                                                                                    Algorithm 3: Online Monitoring Procedure of MNSDiPCA.
+ X φ,K is reconstructed by X φ,K − X φ,K wg pTg . Once a dy-
+                                           (s+1)        (j)                           1:   Preprocess the testing sample x0 according to the
+ namic component is extracted, (X φ,K )T X φ,K (j = 1, . . . , s)
+                                                                                           mean value and variance of training data, which is then
+ is calculated recursively by
+                                                                                           denoted as x.
+           T
+      (s+1)       (j)                                                                 2:   Map x to a high-dimensional space by (1) and get xφ ,
+    X φ,K      X φ,K
+                                                                                           which is preprocessed by μφK and ΣφK .
+           T                        T                                             3:   Calculate the dynamic latent variable by (18), the
+      (s+1)      (j)             (s+1)      (j)
+  = X φ,K      X φ,K − pTg wTg X φ,K      X φ,K                                            prediction by (20) and the dynamic residual by (21).
+           T                              T                                       4:   Calculate test statistics by (22) and (25).
+      (s+1)      (j)                   (s+1)      (j)
+  − X φ,K      X φ,K wg pg + pTg wTg X φ,K      X φ,K wg pg                           5:   Confirm the operating condition: Both statistics are
+                                                                          (17)             below the thresholds, the process is normal; otherwise,
+                                                                                           faulty.
+ instead of recursion of X K and mapping data repeatedly.
+
+ D. MNSDiPCA for Process Monitoring                                                   Perform PCA on V and obtain the principal component
+    Similar to DiPCA [5], define the latent score t = X φ,K w                      matrix P v , and Λv = N K −s−11
+                                                                                                                     V T V . Jth,Tv2 and Jth,SPEv are
+ and matrix T = [t1 · · · tl ]T . Similar to (5), construct T j from               the thresholds of statistics Tv and SPEv , respectively. Similar to
+                                                                                                                  2
+
+ T , j = 1, . . . , s + 1. Then, the dynamic relations between T s+1               the work in [12], an index is designed through V and calculated
+ and T 1 , . . . , T s can be represented by a VAR model, namely                   by
+
+           T s+1 = T 1 Θs + T 2 Θs−1 + · · · + T s Θ1 + V                                            Tϕ2 = v T Φv v                                        (22)
+                  = T̄s Θ + V                                             (18)                               P v Λ−1
+                                                                                                                   v Pv
+                                                                                                                        T
+                                                                                                                            I − P v P Tv
+                                                                                                    Φv =                  +                                (23)
+ where T̄s = [T 1 T 2 · · · T s ] and Θ = [Θs Θs−1 · · · Θ1 ].                                                  Jth,Tv2       Jth,SPEv
+ The least squares estimate for Θ is                                                  The static prediction error is calculated by
+                                 −1
+                            T            T                                                                          (s+1)
+                  Θ̂ = T̄s T̄s        T̄s T̄ s+1 .       (19)                                             E = X φ,K − T s+1 P T                            (24)
+ Then, the prediction of T s+1 is calculated by                                       Similarly, perform PCA on E, and get the principal compo-
+                                                                                   nent matrix P r and Λr = N K −s−11
+                                                                                                                         T Tr T r . Jth,Tr2 and Jth,SPEr
+                               T̂ s+1 = T̄s Θ̂.                           (20)
+                                                                                   are the thresholds of Tr2 and SPEr . A monitoring index is
+ Define the dynamic residual V                                                     calculated to monitor the static error accordingly
+                              V = T − T̂ s+1 .                            (21)                       Tc2 = eT Φc e                                         (25)
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+  8034                                                                         IEEE TRANSACTIONS ON INDUSTRIAL INFORMATICS, VOL. 19, NO. 7, JULY 2023
+
+
+
+                               TABLE I                                              methods. However, they require similarity among various modes
+           COMPARISON OF FIVE MULTIMODE MONITORING METHODS
+                                                                                    and need to retrain the model from scratch once the modes
+                                                                                    are especially diverse [15], which makes them appropriate for
+                                                                                    short-term monitoring tasks.
+                                                                                       IMPPCA and MCVA require complete data from all potential
+                                                                                    modes before learning and the model may need to be retrained
+                                                                                    from scratch when a new mode arrives. Since all observation
+                                                                                    data are stored and would be utilized for retraining in future,
+                                                                                    they need expensive storage space and computing resources
+                                                                                    with the successive emergence of modes. Different from the
+                            P r Λ−1
+                                  r Pr
+                                       T
+                                           I − P r P Tr
+                    Φc =                 +              .                  (26)     three aforementioned methods, a global monitoring model is
+                               Jth,Tr2       Jth,SPEr
+                                                                                    built based on a weighted sum of local models and the weight
+  Two thresholds are determined by kernel density estimation                        could be evaluated by posterior probability.
+  (KDE) [10], [12]. The training and online monitoring phases are
+  summarized in Algorithms 2 and 3, respectively. The monitoring
+                                                                                    B. CSTH Case
+  performance is evaluated by fault detection rate (FDR) and false
+  alarm rate (FAR) in this article.                                                    The CSTH process is a popular benchmark that is widely
+                                                                                    utilized for monitoring multimode dynamic processes. It mixed
+          IV. COMPARATIVE SCHEMES AND CASE STUDIES                                  the cold water and hot water together to obtain the desired
+                                                                                    product. Three key parameters are controlled by PI controllers,
+  A. Comparative Analysis and Experiment Design
+                                                                                    namely, level, temperature, and flow. Detailed information can
+     In this article, take three sequential modes as an instance to                 refer to [31]. In this article, three sequential modes are designed
+  evaluate the effectiveness of the proposed method. SDiPCA–                        in Table III. A step fault occurs in the level from the 501th sample
+  MSI [12], PCA–EWC [21], IMPPCA [10], and MCVA [11] are                            and the fault amplitude is 0.05.
+  adopted as comparison. Similar to the work in [30], the virtues                      The detailed settings of five methods are listed in the sup-
+  and drawbacks of five methods are summarized in Table I. The                      plementary material owing to the limitation of paper length
+  performance is evaluated by the monitoring performance of new                     and the monitoring results are listed in Table II. According to
+  and previous modes, as designed in Table II.                                      Situations 1–11, MNSDiPCA is capable of monitoring multiple
+     Similar to the works in [12] and [21], Situations 1–11 are                     modes accurately based on a single model, where the FDRs are
+  designed to illustrate the continual learning ability of MNS-                     higher than 97.5% and the FARs are lower than 4%. In addition,
+  DiPCA and the catastrophic forgetting issue of NSDiPCA. For                       the FARs of Situations 4 and 8 are 6.60% and 2.80%, which
+  each mode, typical data are selected by cosine similarity and                     indicates that the information of other modes (M1 and M3 ) is
+  stored once the learning procedure finishes, which can reflect                    beneficial to enhancing the detection accuracy of mode M2 .
+  the operating condition. When a new mode is encountered,                          However, NSDiPCA suffers from the catastrophic forgetting
+  representative data are replayed and employed to build a single                   issue in multimode process, where the FARs of Situations 5, 10,
+  model; thus, it needs moderate storage and computing resources.                   and 11 are higher than 14%. Briefly speaking, the NSDiPCA
+  For instance, when the second mode M2 arrives, data X 2 are                       model based on one mode data fails to detect the faults in
+  collected and the stored data X̃ 1 are replayed for retraining                    another mode, and the previously learned knowledge would be
+  to establish the model B, which aims to monitor modes M1                          overwritten. SDiPCA–MSI is able to monitor this case, and the
+  and M2 simultaneously. Thus, the continual learning ability                       FDRs approach 100% and the FARs are less than 4%. PCA–
+  of MNSDiPCA is reflected. Correspondingly, Situation 5 is                         EWC cannot offer excellent performance, where the FDRs are
+  designed to illustrate the catastrophic forgetting issue of NS-                   lower than 95% and the FARs are higher than 6.50%. IMPPCA
+  DiPCA, namely, the model C built for mode M2 should fail                          and MCVA are not able to monitor this case, and the FDRs
+  to monitor the mode M1 . Situations 6–11 are designed in a                        of Situations 24, 25, 30, 32, and 33 are lower than 70%. The
+  similar manner. Since significant features are assimilated from                   monitoring charts of Case 1 are described in Fig. 1 in the
+  data in raw format that are collected from the existing modes, it                 supplementary material owing to the limitation of paper length.
+  can provide excellent performance for new and previous modes                         Different from the four comparative methods, MNSDiPCA
+  simultaneously based on a single model.                                           needs to select representative data from each mode and the
+     For Situations 12–23, SDiPCA–MSI and PCA–EWC provide                           number of selected data is listed in Table IV. Let αsim = 0.9, less
+  continual learning ability based on a continually updated model                   than 8% of the training samples are stored and would be replayed
+  for multimode linear processes. A regularization term is added                    for future learning, which allows it to cost limited computing and
+  to prevent the mode-sensitive parameters from changing dra-                       storage resources. SDiPCA–MSI and PCA–EWC would discard
+  matically, thus avoiding a sudden performance degradation for                     training data once the learning procedure finishes. Conversely,
+  the previously learned modes. SDiPCA–MSI and PCA–EWC                              IMPPCA and MCVA need to store all training data and would
+  discard raw data after finishing the learning procedure and                       be used when a novel mode arrives; thus, they require the most
+  only store the learned knowledge. Therefore, they need the                        expensive computing and storage costs. For Case 1, the proposed
+  fewest storage and computing resources among the comparative                      MNSDiPCA and SDiPCA–MSI may be optimal for successive
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+ ZHANG et al.: MONITORING MULTIMODE NONLINEAR DYNAMIC PROCESSES: AN EFFICIENT SPARSE DYNAMIC APPROACH                                                       8035
+
+
+
+                                                                   TABLE II
+                               COMPARATIVE SCHEMES AND SIMULATION RESULTS OF FOUR CASES [FDRS (%) AND FARS (%)]
+
+
+
+
+                               TABLE III                                           The schematic diagram of the system has been depicted in
+                    NORMAL OPERATING MODES OF CSTH
+                                                                                   Fig. 2 in the supplementary material owing to the paper length,
+                                                                                   which is composed of coal feeder, coal mill, rotary separator,
+                                                                                   raw coal hopper, and stone coal scuttle. To improve combustion
+                                                                                   efficiency and guarantee operating safety, the raw coal is ground
+                                                                                   into pulverized coal with desired temperature and fineness.
+                                                                                   In accordance with the historical records and demands, three
+                             TABLE IV                                              types of faults are considered, including novelty from outlet
+     STORED DATA OF PREVIOUS MODES BASED ON COSINE SIMILARITY                      temperature (Case 2), rotary separator (Case 3), and the coal
+                                                                                   feeder (Case 4). The data information is outlined in Table V and
+                                                                                   the key variables are selected by expert experience.
+                                                                                      The experiment design and the monitoring results of three
+                                                                                   cases are summarized in Table II. The detailed settings of the
+                                                                                   five methods are listed in the supplementary material owing to
+                                                                                   the limitation of paper length. Take Case 4 as an example to
+                                                                                   illustrate the results specifically and partial monitoring charts are
+ dynamic processes, in terms of detection accuracy, computing,
+                                                                                   described in Fig. 1. When the mode M2 arrives, MNSDiPCA
+ and storage costs.
+                                                                                   establishes a single model based on a few representative data
+                                                                                   X̃ 1 and data X 2 , which provides excellent performance for
+ C. Coal Pulverizing System                                                        two modes simultaneously. The FDRs of Situations 2 and 3
+    This article utilizes real data from the coal pulverizing systems              are 100%. However, the NSDiPCA model based on data X 2
+ to illustrate the effectiveness of the proposed method, which                     is not able to monitor the previous mode M1 , and the FAR of
+ is one crucial unit of the 1030-MW ultra-supercritical thermal                    Situation 5 is 26.36%. SDiPCA–MSI, PCA–EWC, IMPPCA,
+ power plant and locates at Zhoushan, Zhejiang Province, China.                    and MCVA can monitor two modes M1 and M2 accurately.
+
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+  8036                                                                         IEEE TRANSACTIONS ON INDUSTRIAL INFORMATICS, VOL. 19, NO. 7, JULY 2023
+
+
+
+
+  Fig. 1. Monitoring charts of Case 4. (a) Situation 6. (b) Situation 7. (c) Situation 8. (d) Situation 9. (e) Situation 15. (f) Situation 16. (g) Situation
+  17. (h) Situation 21. (i) Situation 22. (j) Situation 23. (k) Situation 26. (l) Situation 27. (m) Situation 28. (n) Situation 31. (o) Situation 32. (p) Situation
+  33.
+
+
+
+                                                                        TABLE V
+                                               EXPERIMENTAL DATA OF THE PRACTICAL COAL PULVERIZING SYSTEM
+
+
+
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+ ZHANG et al.: MONITORING MULTIMODE NONLINEAR DYNAMIC PROCESSES: AN EFFICIENT SPARSE DYNAMIC APPROACH                                                         8037
+
+
+
+ The FDRs of Situations 13, 14, 19, 20, 24, 25, 29, and 30 are                     when a new mode is encountered. Therefore, it is able to deliver
+ perfect. Besides, the FARs are lower than 6%. When the mode                       outstanding performance for the existing diverse modes based
+ M3 appears, the MNSDiPCA model is retrained from scratch                          on a single model. A prelearning step is conducted to map the
+ and enables to detect the faults in three modes. The FDRs of                      original data into a high-dimensional feature space to settle the
+ Situations 6–8 are 100% and the FARs are lower than 1.2%.                         nonlinearity. In addition, a regularization term is added to avoid
+ However, the FAR of Situation 9 is 47.69%, which implies that                     the potential overfitting issue and the catastrophic forgetting
+ it is hard to build an efficient NSDiPCA model E only based                       issue may be further alleviated simultaneously. In comparison
+ on normal data X 3 . Similarly, the model E fails to monitor the                  to traditional multimode methods, the proposed approach can
+ mode M1 , which reflects the catastrophic forgetting issue of                     alleviate the storage burden and reduce the computational cost.
+ NSDiPCA. The performance of the remaining four methods is                         Compared with several state-of-the-art multimode monitoring
+ not acceptable, where the FARs of Situations 21, 28, and 33 are                   methods, the effectiveness of the proposed MNSDiPCA algo-
+ higher than 35%. The aforementioned analysis is also applied to                   rithm is demonstrated via the CSTH case and a practical coal
+ Cases 2 and 3. Owing to the limitation of paper length, the partial               pulverizing system.
+ monitoring charts of Cases 2 and 3 are described in Figs. 3 and                      In this article, it has been assumed that the mode information
+ 4 in the supplementary material. For the proposed MNSDiPCA,                       is available and sufficient data are collected before retraining
+ the representative data from each mode are selected by cosine                     the model. In our future work, the mode identification would be
+ similarity, as summarized in Table IV. Except for mode M1                         investigated automatically for training and an adaptive method
+ in Case 2, less than 10% of the samples are selected, which                       with continual learning ability will be investigated for online
+ indicates that MNSDiPCA needs moderate storage resources.                         real-time monitoring.
+ With regard to SDiPCA–MSI and PCA–EWC, there is no need
+ to allocate additional space to store historical data, thus requiring                                           REFERENCES
+ the fewest storage resources. With the successive emergence of
+                                                                                    [1] M. Quiñones-Grueiro, O. Llanes-Santiago, and A. J. S. Neto, Monitor-
+ modes, the computational complexity of IMPPCA and MCVA                                 ing Multimode Continuous Processes: A Data-Driven Approach. Berlin,
+ is the highest, because the amount of training samples increases                       Germany: Springer, 2020.
+ significantly and the model needs to be retrained from scratch                     [2] K. E. S. Pilario and Y. Cao, “Canonical variate dissimilarity analysis for
+                                                                                        process incipient fault detection,” IEEE Trans. Ind. Informat., vol. 14,
+ when a new mode appears. Conversely, the computational com-                            no. 12, pp. 5308–5315, Dec. 2018.
+ plexity of SDiPCA–MSI and PCA–EWC is only related to the                           [3] Y. Jiang and S. Yin, “Recent advances in key-performance-indicator
+ current mode data, and the complexity may be the least. The                            oriented prognosis and diagnosis with a MATLAB toolbox: DB-
+                                                                                        KIT,” IEEE Trans. Ind. Informat., vol. 15, no. 5, pp. 2849–2858,
+ complexity of MNSDiPCA is middle because the number of                                 May 2019.
+ training data may be much less than that of IMPPCA and MCVA.                       [4] D. Wu, D. Zhou, and M. Chen, “Probabilistic stationary subspace analysis
+    In conclusion, MNSDiPCA, SDiPCA–MSI, and PCA–EWC                                    for monitoring nonstationary industrial processes with uncertainty,” IEEE
+                                                                                        Trans. Ind. Informat., vol. 18, no. 5, pp. 3114–3125, May 2022.
+ build a single model and provide continual learning ability                        [5] Y. Dong and S. J. Qin, “A novel dynamic PCA algorithm for dynamic data
+ for all existing modes. The major difference is the manner of                          modeling and process monitoring,” J. Process Control, vol. 67, pp. 1–11,
+ preserving the significant information from previous modes.                            2018.
+                                                                                    [6] P.-E. Odiowei and Y. Cao, “Nonlinear dynamic process monitoring using
+ MNSDiPCA inherits the core of replay continual learning [26],                          canonical variate analysis and kernel density estimations,” IEEE Trans.
+ and only a few representative data are stored and utilized when a                      Ind. Informat., vol. 6, no. 1, pp. 36–45, Feb. 2010.
+ new mode arrives, which contain sufficient information of each                     [7] G. Wang, J. Jiao, and S. Yin, “Efficient nonlinear fault diagnosis based
+                                                                                        on kernel sample equivalent replacement,” IEEE Trans. Ind. Informat.,
+ mode. However, SDiPCA–MSI and PCA–EWC adopt the spirit                                 vol. 15, no. 5, pp. 2682–2690, May 2019.
+ of the regularization continual learning and build a continually                   [8] Y. Liu, J. Zeng, J. Bao, and L. Xie, “A unified probabilistic monitoring
+ updated model, where the parameters sensitive to modes are                             framework for multimode processes based on probabilistic linear discrimi-
+                                                                                        nant analysis,” IEEE Trans. Ind. Informat., vol. 16, no. 10, pp. 6291–6300,
+ desired to change little. They require that data among different                       Oct. 2020.
+ modes are similar to a certain degree. Once the modes are                          [9] K. Huang, Y. Wu, C. Yang, G. Peng, and W. Shen, “Structure dictionary
+ diverse, the performance would be decreased abruptly [15].                             learning-based multimode process monitoring and its application to alu-
+                                                                                        minum electrolysis process,” IEEE Trans. Automat. Sci. Eng., vol. 17,
+ MNSDiPCA is free from this constraint and, thus, may be better                         no. 4, pp. 1989–2003, Oct. 2020.
+ than SDiPCA–MSI and PCA–EWC for Cases 2–4. IMPPCA and                             [10] J. Zhang, H. Chen, S. Chen, and X. Hong, “An improved mixture of
+ MCVA need complete data from all modes before learning and                             probabilistic PCA for nonlinear data-driven process monitoring,” IEEE
+                                                                                        Trans. Cybern., vol. 49, no. 1, pp. 198–210, Jan. 2019.
+ the mode may be misidentified when the modes are relatively                       [11] Q. Wen, Z. Ge, and Z. Song, “Multimode dynamic process monitoring
+ similar.                                                                               based on mixture canonical variate analysis model,” Ind. Eng. Chem. Res.,
+                                                                                        vol. 54, no. 5, pp. 1605–1614, 2015.
+                                                                                   [12] J. Zhang, D. Zhou, M. Chen, and X. Hong, “Continual learning for
+                                                                                        multimode dynamic process monitoring with applications to an ultra-
+                             V. CONCLUSION                                              supercritical thermal power plant,” IEEE Trans. Automat. Sci. Eng., to
+    This article has introduced an efficient nonlinear dynamic                          be published, doi: 10.1109/TASE.2022.3144288.
+                                                                                   [13] R. Tan, J. R. Ottewill, and N. F. Thornhill, “Nonstationary discrete con-
+ method with continual learning ability for multimode process                           volution kernel for multimodal process monitoring,” IEEE Trans. Neural
+ monitoring, where data from different modes are collected in a                         Netw. Learn. Syst., vol. 31, no. 9, pp. 3670–3681, Sep. 2020.
+ sequential fashion. A few data from previous modes have been                      [14] B. Wang, Z. Li, Z. Dai, N. Lawrence, and X. Yan, “Data-driven mode
+                                                                                        identification and unsupervised fault detection for nonlinear multimode
+ selected by cosine similarity and would be replayed together                           processes,” IEEE Trans. Ind. Informat., vol. 16, no. 6, pp. 3651–3661,
+ with the current mode data to extract the significant features                         Jun. 2020.
+
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+  8038                                                                               IEEE TRANSACTIONS ON INDUSTRIAL INFORMATICS, VOL. 19, NO. 7, JULY 2023
+
+
+
+  [15] R. Hadsell, D. Rao, A. A. Rusu, and R. Pascanu, “Embracing change:                                         Maoyin Chen (Member, IEEE) received the
+       Continual learning in deep neural networks,” Trends Cogn. Sci., vol. 24,                                   B.S. degree in mathematics and the M.S. de-
+       no. 12, pp. 1028–1040, 2020.                                                                               gree in control theory and control engineering
+  [16] G. I. Parisi, R. Kemker, J. L. Part, C. Kanan, and S. Wermter, “Continual                                  from Qufu Normal University, Shandong, China,
+       lifelong learning with neural networks: A review,” Neural Netw., vol. 113,                                 in 1997 and 2000, respectively, and the Ph.D.
+       pp. 54–71, 2019.                                                                                           degree in control theory and control engineering
+  [17] M. Delange et al., “A continual learning survey: Defying forgetting in                                     from Shanghai Jiaotong University, Shanghai,
+       classification tasks,” IEEE Trans. Pattern Anal. Mach. Intell., vol. 44, no. 7,                            China, in 2003.
+       pp. 3366–3385, Jul. 2022.                                                                                     From 2003 to 2005, he was a Postdoctoral
+  [18] J. Kirkpatrick et al., “Overcoming catastrophic forgetting in neural net-                                  Researcher with the Department of Automation,
+       works,” Proc. Nat. Acad. Sci. USA, vol. 114, no. 13, pp. 3521–3526, 2017.                                  Tsinghua University, Beijing, China. From 2006
+  [19] G. M. van de Ven, H. T. Siegelmann, and A. S. Tolias, “Brain-inspired             to 2008, he visited Potsdam University, Potsdam, Germany, as an
+       replay for continual learning with artificial neural networks,” Nature            Alexander von Humboldt Research Fellow. Since October 2008, he
+       Commun., vol. 11, no. 1, pp. 4069–4069, 2020.                                     has been an Associate Professor with the Department of Automation,
+  [20] N. Y. Masse, G. D. Grant, and D. J. Freedman, “Alleviating catastrophic           Tsinghua University. He has authored or coauthored more than 110
+       forgetting using context-dependent gating and synaptic stabilization,”            peer-reviewed international journal papers. His research interests in-
+       Proc. Nat. Acad. Sci. USA, vol. 115, no. 44, pp. E10467–E10475, 2018.             clude fault prognosis and complex systems.
+  [21] J. Zhang, D. Zhou, and M. Chen, “Monitoring multimode processes:                    Dr. Chen was the recipient of the first prize in natural science (2011,
+       A modified PCA algorithm with continual learning ability,” J. Process             ranked first) and the second prize (2019, ranked first) of CAA.
+       Control, vol. 103, pp. 76–86, 2021.
+  [22] J. Zhang, D. Zhou, and M. Chen, “Self-learning sparse PCA for multi-
+       mode process monitoring,” IEEE Trans. Ind. Informat., to be published,
+       doi: 10.1109/TII.2022.3178736.
+  [23] J. Zhang, D. Zhou, and M. Chen, “Adaptive cointegration analysis and
+       modified RPCA with continual learning ability for monitoring multi-
+       mode nonstationary processes,” IEEE Trans. Cybern., to be published,
+       doi: 10.1109/TCYB.2021.3140065.                                                                           Xia Hong (Senior Member, IEEE) received the
+  [24] F. L. Bookstein, “Principal warps: Thin-plate splines and the decomposi-                                  B.Sc. and M.Sc. degrees from the National
+       tion of deformations,” IEEE Trans. Pattern Anal. Mach. Intell., vol. 11,                                  University of Defense Technology, Changsha,
+       no. 6, pp. 567–585, Jun. 1989.                                                                            China, in 1984 and 1987, respectively, and the
+  [25] L. Wiskott and T. J. Sejnowski, “Slow feature analysis: Unsupervised                                      Ph.D. degree from The University of Sheffield,
+       learning of invariances,” Neural Comput., vol. 14, no. 4, pp. 715–770,                                    Sheffield, U.K., in 1998, all in automatic control.
+       2002.                                                                                                        From 1987 to 1993, she was a Research
+  [26] A. Chaudhry, M. Ranzato, M. Rohrbach, and M. Elhoseiny, “Efficient                                        Assistant with the Beijing Institute of Systems
+       lifelong learning with A-GEM,” in Proc. Int. Conf. Learn. Representations,                                Engineering, Beijing, China. From 1997 to 2001,
+       2018, pp. 1–20.                                                                                           she was a Research Fellow with the Department
+  [27] S. Boyd, N. Parikh, E. Chu, B. Peleato, and J. Eckstein, Distributed Op-                                  of Electronics and Computer Science, Univer-
+       timization and Statistical Learning via the Alternating Direction Method          sity of Southampton, Southampton, U.K. She is currently a Professor
+       of Multipliers. Norwell, MA, USA: Now Found. Trends, 2011.                        with the Department of Computer Science, School of Mathematical,
+  [28] D. Rolnick, A. Ahuja, J. Schwarz, T. Lillicrap, and G. Wayne, “Experience         Physical and Computational Sciences, University of Reading, Reading,
+       replay for continual learning,” in Proc. Adv. Neural Inf. Process. Syst.,         U.K. She has authored more than 170 research papers and coauthored
+       2019, pp. 350–360.                                                                a research book. Her research interests include nonlinear systems
+  [29] H. Shin, J. K. Lee, J. Kim, and J. Kim, “Continual learning with                  identification, data modeling, estimation and intelligent control, neural
+       deep generative replay,” in Proc. Adv. Neural Inf. Process. Syst., 2017,          networks, pattern recognition, learning theory, and their applications.
+       pp. 2990–2999.                                                                       Dr. Hongwas the recipient of the Donald Julius Groen Prize from
+  [30] Z. Li and D. Hoiem, “Learning without forgetting,” IEEE Trans. Pattern            IMechE in 1999.
+       Anal. Mach. Intell., vol. 40, no. 12, pp. 2935–2947, Dec. 2018.
+  [31] N. F. Thornhill, S. C. Patwardhan, and S. L. Shah, “A continuous stirred
+       tank heater simulation model with applications,” J. Process Control,
+       vol. 18, no. 3, pp. 347–360, 2008.
+
+
+
+
+                          Jingxin Zhang received the B.E. degree in
+                          electrical engineering and automation from
+                          the School of Electrical Engineering and
+                          Automation, Harbin Engineering University,
+                          Harbin, China, in 2014, the M.E. degree in con-
+                          trol science and engineering from the Harbin
+                          Institute of Technology, Harbin, in 2016, and the
+                          Ph.D. degree in control science and engineer-
+                          ing from Tsinghua University, Beijing, China, in
+                          2022.
+                             She is currently a Lecturer with the School
+  of Automation, Southeast University, Nanjing, China. Her research in-
+  terests include continual learning, data-driven fault detection and diag-
+  nosis, performance monitoring, and their applications in the industrial
+  process.
+
+
+
+
+Authorized licensed use limited to: Beijing University of Chemical Technology. Downloaded on December 17,2025 at 01:03:08 UTC from IEEE Xplore. Restrictions apply.
+

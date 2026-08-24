@@ -1,0 +1,505 @@
+{
+  "dataset": "number_data five sequential modes",
+  "metric_definition": "Average accuracy over learned modes and nonnegative peak-to-current average forgetting rate.",
+  "method_order": [
+    "EaLDL",
+    "GILDL",
+    "DMCDL",
+    "DgCDL",
+    "MNSDiPCA",
+    "SLSSA",
+    "AE-NPSK (Joint)"
+  ],
+  "methods": [
+    {
+      "name": "EaLDL",
+      "prefix": "ealdl",
+      "average_accuracy_mean_pct": [
+        97.22,
+        99.43,
+        98.4066666666667,
+        98.41,
+        99.522
+      ],
+      "average_accuracy_std_pct": [
+        0.248997991959772,
+        0.108397416943394,
+        0.103816076682645,
+        0.0945383520059494,
+        0.0363318042491627
+      ],
+      "forgetting_rate_mean_pct": [
+        null,
+        0,
+        0.1,
+        0.126666666666667,
+        0.174999999999999
+      ],
+      "forgetting_rate_std_pct": [
+        null,
+        0,
+        0.145773797371133,
+        0.0547722557505168,
+        0.0684653196881464
+      ],
+      "final_historical_backtest": [
+        {
+          "HistoricalMode": 1,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 0.88,
+          "FARStd_pct": 0.178885438199983,
+          "AccuracyMean_pct": 99.56,
+          "ForgettingMean_pct": 0.260000000000002
+        },
+        {
+          "HistoricalMode": 2,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 2.36,
+          "FARStd_pct": 0.384707681233427,
+          "AccuracyMean_pct": 98.82,
+          "ForgettingMean_pct": 0.359999999999997
+        },
+        {
+          "HistoricalMode": 3,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 0.76,
+          "FARStd_pct": 0.219089023002066,
+          "AccuracyMean_pct": 99.62,
+          "ForgettingMean_pct": 0.0199999999999989
+        },
+        {
+          "HistoricalMode": 4,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 0.88,
+          "FARStd_pct": 0.363318042491699,
+          "AccuracyMean_pct": 99.56,
+          "ForgettingMean_pct": 0.0599999999999994
+        }
+      ]
+    },
+    {
+      "name": "GILDL",
+      "prefix": "gildl",
+      "average_accuracy_mean_pct": [
+        97.16,
+        96.3,
+        96.4,
+        97.48,
+        96.562
+      ],
+      "average_accuracy_std_pct": [
+        0.320936130717622,
+        0.122474487139158,
+        0.154560308258264,
+        0.142959784554952,
+        0.0540370243444257
+      ],
+      "forgetting_rate_mean_pct": [
+        null,
+        0,
+        0.0700000000000003,
+        0.0799999999999992,
+        0.115
+      ],
+      "forgetting_rate_std_pct": [
+        null,
+        0,
+        0.0447213595499968,
+        0.0505525029603458,
+        0.103983171715427
+      ],
+      "final_historical_backtest": [
+        {
+          "HistoricalMode": 1,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 0.6,
+          "FARStd_pct": 0.244948974278318,
+          "AccuracyMean_pct": 99.7,
+          "ForgettingMean_pct": 0.0599999999999994
+        },
+        {
+          "HistoricalMode": 2,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 1.76,
+          "FARStd_pct": 0.3286335345031,
+          "AccuracyMean_pct": 99.12,
+          "ForgettingMean_pct": 0.219999999999999
+        },
+        {
+          "HistoricalMode": 3,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 0.76,
+          "FARStd_pct": 0.433589667773576,
+          "AccuracyMean_pct": 99.62,
+          "ForgettingMean_pct": 0.0999999999999972
+        },
+        {
+          "HistoricalMode": 4,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 1.08,
+          "FARStd_pct": 0.363318042491699,
+          "AccuracyMean_pct": 99.46,
+          "ForgettingMean_pct": 0.080000000000004
+        }
+      ]
+    },
+    {
+      "name": "DMCDL",
+      "prefix": "dmcdl",
+      "average_accuracy_mean_pct": [
+        98.14,
+        98.26,
+        99.4466666666667,
+        98.325,
+        98.388
+      ],
+      "average_accuracy_std_pct": [
+        0.114017542509914,
+        0.204328167417023,
+        0.146439217576595,
+        0.316109279370122,
+        0.278064740663032
+      ],
+      "forgetting_rate_mean_pct": [
+        null,
+        0,
+        0.0499999999999972,
+        0.182,
+        0.22
+      ],
+      "forgetting_rate_std_pct": [
+        null,
+        0,
+        0.0499999999999972,
+        0.12762462794426,
+        0.167145146504467
+      ],
+      "final_historical_backtest": [
+        {
+          "HistoricalMode": 1,
+          "FDRMean_pct": 99.76,
+          "FDRStd_pct": 0.536656314599951,
+          "FARMean_pct": 0.8,
+          "FARStd_pct": 0.469041575982343,
+          "AccuracyMean_pct": 99.48,
+          "ForgettingMean_pct": 0.319999999999996
+        },
+        {
+          "HistoricalMode": 2,
+          "FDRMean_pct": 99.84,
+          "FDRStd_pct": 0.357770876399965,
+          "FARMean_pct": 2,
+          "FARStd_pct": 0.282842712474619,
+          "AccuracyMean_pct": 98.92,
+          "ForgettingMean_pct": 0.319999999999999
+        },
+        {
+          "HistoricalMode": 3,
+          "FDRMean_pct": 99.72,
+          "FDRStd_pct": 0.626099033699944,
+          "FARMean_pct": 0.6,
+          "FARStd_pct": 0.282842712474619,
+          "AccuracyMean_pct": 99.56,
+          "ForgettingMean_pct": 0.100000000000003
+        },
+        {
+          "HistoricalMode": 4,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 1.16,
+          "FARStd_pct": 0.3286335345031,
+          "AccuracyMean_pct": 99.42,
+          "ForgettingMean_pct": 0.140000000000001
+        }
+      ]
+    },
+    {
+      "name": "DgCDL",
+      "prefix": "dgcdl",
+      "average_accuracy_mean_pct": [
+        99.22,
+        99.41,
+        99.54,
+        98.69,
+        99.622
+      ],
+      "average_accuracy_std_pct": [
+        0.320936130717622,
+        0.25663029690371,
+        0.117266235287625,
+        0.1714805407984,
+        0.107331262919989
+      ],
+      "forgetting_rate_mean_pct": [
+        null,
+        0,
+        0.049999999999998,
+        0.03666666666667,
+        0.100000000000001
+      ],
+      "forgetting_rate_std_pct": [
+        null,
+        0.07293606605372,
+        0.140831891575844,
+        0.0750682379823,
+        0.136930639376292
+      ],
+      "final_historical_backtest": [
+        {
+          "HistoricalMode": 1,
+          "FDRMean_pct": 99.96,
+          "FDRStd_pct": 0.0894427190999929,
+          "FARMean_pct": 0.68,
+          "FARStd_pct": 0.178885438199983,
+          "AccuracyMean_pct": 99.64,
+          "ForgettingMean_pct": 0.0800000000000011
+        },
+        {
+          "HistoricalMode": 2,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 1.2,
+          "FARStd_pct": 0.707106781186547,
+          "AccuracyMean_pct": 99.4,
+          "ForgettingMean_pct": 0.2
+        },
+        {
+          "HistoricalMode": 3,
+          "FDRMean_pct": 99.96,
+          "FDRStd_pct": 0.0894427190999929,
+          "FARMean_pct": 0.8,
+          "FARStd_pct": 0.374165738677394,
+          "AccuracyMean_pct": 99.58,
+          "ForgettingMean_pct": 0.1
+        },
+        {
+          "HistoricalMode": 4,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 0.92,
+          "FARStd_pct": 0.363318042491699,
+          "AccuracyMean_pct": 99.54,
+          "ForgettingMean_pct": 0.0200000000000017
+        }
+      ]
+    },
+    {
+      "name": "MNSDiPCA",
+      "prefix": "mnsdipca",
+      "average_accuracy_mean_pct": [
+        96.2362362362362,
+        94.034034034034,
+        94.1408074741408,
+        92.977977977978,
+        93.5215215215215
+      ],
+      "average_accuracy_std_pct": [
+        1.52237740007646,
+        1.39755298846117,
+        0.369753625016894,
+        1.3456158639912,
+        1.6129229489837
+      ],
+      "forgetting_rate_mean_pct": [
+        null,
+        3.2032032032032,
+        1.56156156156156,
+        2.25558892225559,
+        1.20620620620621
+      ],
+      "forgetting_rate_std_pct": [
+        null,
+        2.53828274937057,
+        1.07776248885958,
+        1.60309545503024,
+        0.989106001920618
+      ],
+      "final_historical_backtest": [
+        {
+          "HistoricalMode": 1,
+          "FDRMean_pct": 86.8,
+          "FDRStd_pct": 2.81069386451104,
+          "FARMean_pct": 0.881763527054108,
+          "FARStd_pct": 0.228492069158144,
+          "AccuracyMean_pct": 92.952952952953,
+          "ForgettingMean_pct": 3.36336336336336
+        },
+        {
+          "HistoricalMode": 2,
+          "FDRMean_pct": 92.04,
+          "FDRStd_pct": 2.75463246187218,
+          "FARMean_pct": 1.8436873747495,
+          "FARStd_pct": 0.456984138316288,
+          "AccuracyMean_pct": 95.0950950950951,
+          "ForgettingMean_pct": 0.920920920920921
+        },
+        {
+          "HistoricalMode": 3,
+          "FDRMean_pct": 88.32,
+          "FDRStd_pct": 2.19818106624546,
+          "FARMean_pct": 0.801603206412826,
+          "FARStd_pct": 0.316861488994828,
+          "AccuracyMean_pct": 93.7537537537538,
+          "ForgettingMean_pct": 0.540540540540542
+        },
+        {
+          "HistoricalMode": 4,
+          "FDRMean_pct": 89.16,
+          "FDRStd_pct": 3.00466304267217,
+          "FARMean_pct": 1.04208416833667,
+          "FARStd_pct": 0.358487852104175,
+          "AccuracyMean_pct": 94.054054054054,
+          "ForgettingMean_pct": 0
+        }
+      ]
+    },
+    {
+      "name": "SLSSA",
+      "prefix": "slssa",
+      "average_accuracy_mean_pct": [
+        92.78,
+        83.13,
+        84.1066666666667,
+        87.02,
+        86.412
+      ],
+      "average_accuracy_std_pct": [
+        12.8242738585855,
+        23.1120531325108,
+        22.5139265542217,
+        21.2564504915567,
+        20.9189034129421
+      ],
+      "forgetting_rate_mean_pct": [
+        null,
+        10.98,
+        5.25,
+        2.62,
+        2.51
+      ],
+      "forgetting_rate_std_pct": [
+        null,
+        16.3401958372597,
+        7.19644009215668,
+        3.4807885441217,
+        2.49565873067613
+      ],
+      "final_historical_backtest": [
+        {
+          "HistoricalMode": 1,
+          "FDRMean_pct": 71.72,
+          "FDRStd_pct": 42.3534178077756,
+          "FARMean_pct": 0.44,
+          "FARStd_pct": 0.357770876399966,
+          "AccuracyMean_pct": 85.64,
+          "ForgettingMean_pct": 7.94
+        },
+        {
+          "HistoricalMode": 2,
+          "FDRMean_pct": 75.12,
+          "FDRStd_pct": 41.8611036643804,
+          "FARMean_pct": 0.96,
+          "FARStd_pct": 0.260768096208106,
+          "AccuracyMean_pct": 87.08,
+          "ForgettingMean_pct": 0.860000000000001
+        },
+        {
+          "HistoricalMode": 3,
+          "FDRMean_pct": 74.48,
+          "FDRStd_pct": 41.8725685861281,
+          "FARMean_pct": 0.52,
+          "FARStd_pct": 0.268328157299975,
+          "AccuracyMean_pct": 86.98,
+          "ForgettingMean_pct": 0.640000000000003
+        },
+        {
+          "HistoricalMode": 4,
+          "FDRMean_pct": 73.04,
+          "FDRStd_pct": 41.8787296846502,
+          "FARMean_pct": 0.6,
+          "FARStd_pct": 0.316227766016838,
+          "AccuracyMean_pct": 86.22,
+          "ForgettingMean_pct": 0.6
+        }
+      ]
+    },
+    {
+      "name": "AE-NPSK (Joint)",
+      "prefix": "aenpsk",
+      "average_accuracy_mean_pct": [
+        51.86,
+        74.53,
+        78.74666666666667,
+        78.835000000000008,
+        74.61999999999999
+      ],
+      "average_accuracy_std_pct": [
+        1.1013627921806697,
+        2.1637929660667616,
+        1.4591854653272192,
+        1.6178303372109206,
+        1.2663332894621357
+      ],
+      "forgetting_rate_mean_pct": [
+        null,
+        0,
+        0,
+        0.87333333333333218,
+        4.1249999999999982
+      ],
+      "forgetting_rate_std_pct": [
+        null,
+        0,
+        0,
+        1.3388220361364094,
+        0.75311851656960271
+      ],
+      "final_historical_backtest": [
+        {
+          "HistoricalMode": 1,
+          "FDRMean_pct": 43.08,
+          "FDRStd_pct": 3.1196153609058932,
+          "FARMean_pct": 0.76,
+          "FARStd_pct": 0.16733200530681513,
+          "AccuracyMean_pct": 71.160000000000011,
+          "ForgettingMean_pct": 5.2199999999999962
+        },
+        {
+          "HistoricalMode": 2,
+          "FDRMean_pct": 60.96,
+          "FDRStd_pct": 2.797856322258168,
+          "FARMean_pct": 1.64,
+          "FARStd_pct": 0.26076809620810587,
+          "AccuracyMean_pct": 79.66,
+          "ForgettingMean_pct": 3.819999999999999
+        },
+        {
+          "HistoricalMode": 3,
+          "FDRMean_pct": 53.640000000000008,
+          "FDRStd_pct": 1.9667231630303241,
+          "FARMean_pct": 0.84000000000000008,
+          "FARStd_pct": 0.089442719099991574,
+          "AccuracyMean_pct": 76.4,
+          "ForgettingMean_pct": 4.1599999999999966
+        },
+        {
+          "HistoricalMode": 4,
+          "FDRMean_pct": 49.600000000000009,
+          "FDRStd_pct": 1.7944358444926385,
+          "FARMean_pct": 1.12,
+          "FARStd_pct": 0.1095445115010332,
+          "AccuracyMean_pct": 74.240000000000009,
+          "ForgettingMean_pct": 3.3
+        }
+      ]
+    }
+  ]
+}

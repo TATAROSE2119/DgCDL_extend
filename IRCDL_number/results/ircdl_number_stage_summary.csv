@@ -1,0 +1,5 @@
+Stage,AllModesAccuracyMean_pct,AllModesAccuracyStd_pct,LearnedModesAccuracyMean_pct,ForgettingRateMean_pct,ForgettingRateStd_pct,PaperAccuracyMean_pct
+1,62.445,0.0370809924354793,99.78,NaN,NaN,62.45
+2,74.9,0.0968245836551818,99.8,0,0,74.89
+3,87.24,0.175534896815419,99.6533333333333,0,0,87.36
+4,98.31,2.80633212574706,98.31,0.179999999999999,0.40249223594996,99.8

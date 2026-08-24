@@ -18,6 +18,11 @@ function slssa_number_results = run_slssa_number(user_options)
     end
 
     options = slssa_resolve_options(user_options);
+    % 数值实验默认显示生成的监测图；仍可通过
+    % struct('figure_visible', 'off') 显式关闭图窗显示。
+    if ~isfield(user_options, 'figure_visible')
+        options.figure_visible = 'on';
+    end
     n_modes = 5;
     training_modes = cell(n_modes, 1);
     scalers = cell(n_modes, 1);

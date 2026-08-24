@@ -7,7 +7,7 @@ function [result, summary_table, detail_table, final_table] = ...
 %   对某一种方法的5阶段字典进行离线回溯评价。每个阶段训练结束后，
 %   使用当前阶段字典重新访问截至该阶段的全部正常训练数据，重新计算
 %   残差并以KDE估计控制限；随后回测已经学习的正常/故障测试数据，
-%   计算FDR、FAR、监测准确率和IRCDL式总体遗忘率。
+%   计算FDR、FAR、监测准确率和总体遗忘率。
 %
 % 输入：
 %   method_name         - 方法名称；

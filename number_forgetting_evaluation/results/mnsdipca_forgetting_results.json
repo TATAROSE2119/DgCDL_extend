@@ -1,0 +1,1009 @@
+{
+  "description": "五工况数值仿真数据的MNSDiPCA持续学习遗忘率评估。每个阶段使用截至该阶段的全部正常训练数据重新估计99%控制限，并以T_phi^2或T_c^2任一超限作为报警。",
+  "method": "MNSDiPCA",
+  "number_of_modes": 5,
+  "number_of_repeats": 5,
+  "random_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "control_limit_confidence": 0.99,
+  "algorithm_parameters": {
+    "lag_order": 1,
+    "latent_variables": 6,
+    "lambda1": 1,
+    "rho_w": 1.0E+6,
+    "rho_beta": 1.0E+6,
+    "replay": "截至当前阶段的全部历史正常训练样本"
+  },
+  "monitoring_statistic": "T_phi^2 OR T_c^2",
+  "control_limit_details": {
+    "T_phi": [
+      [
+        2.4237307760934008E+13,
+        8.1081103508438175E+14,
+        1.2908395172447952E+14,
+        6.5343483469542781E+13,
+        1.3832128484191905E+15
+      ],
+      [
+        1.6686291522737465E+13,
+        6.676291262227395E+14,
+        8.593386056989175E+14,
+        9.4594378184759038E+14,
+        5.6008659408041512E+14
+      ],
+      [
+        5.4061894207899355E+12,
+        1.3047095192093262E+15,
+        1.5105143524915381E+14,
+        4.9951815128178044E+14,
+        8.3926536009359925E+14
+      ],
+      [
+        1.107034499565785E+15,
+        1.136429332879528E+15,
+        9.632828973450425E+14,
+        7.68982306951971E+14,
+        7.9243955318773012E+14
+      ],
+      [
+        1.1479547176590532E+15,
+        7.3203269826763E+13,
+        2.1284762785176997E+14,
+        8.0674866549552375E+14,
+        1.1660467056313828E+15
+      ]
+    ],
+    "T_c": [
+      [
+        1.7603965716528978,
+        1.7547901200163081,
+        1.7896307518594261,
+        1.8432161876405289,
+        1.8173421591296854
+      ],
+      [
+        1.9303170320054088,
+        1.7534000042024998,
+        1.8588816262615335,
+        1.8417031920227038,
+        1.8182217062756751
+      ],
+      [
+        1.7554465701289743,
+        1.8148823566319918,
+        1.779555717411534,
+        1.8412204073843565,
+        1.8304820815537326
+      ],
+      [
+        1.8288467039409539,
+        1.798682213015419,
+        1.7815961191793319,
+        1.8275577805236165,
+        1.8153131005090073
+      ],
+      [
+        1.8416013395719046,
+        1.8426952119462479,
+        1.8519384197408848,
+        1.8413430408813714,
+        1.8536127546539127
+      ]
+    ],
+    "combined_normalized_boundary": 1
+  },
+  "valid_sample_policy": "每段测试序列的前lag_order个正常样本不参与动态监测评价",
+  "metric_definition": {
+    "accuracy": "正常样本与故障样本的总体正确分类百分比",
+    "forgetting": "历史最佳监测准确率减去当前准确率，并截断为非负值",
+    "average_forgetting_rate": "当前阶段全部历史工况遗忘量的算术平均值"
+  },
+  "stage_summary": [
+    {
+      "Stage": 1,
+      "AverageAccuracyMean_pct": 96.2362362362362,
+      "AverageAccuracyStd_pct": 1.52237740007646,
+      "ForgettingRateMean_pct": null,
+      "ForgettingRateStd_pct": null
+    },
+    {
+      "Stage": 2,
+      "AverageAccuracyMean_pct": 94.034034034034,
+      "AverageAccuracyStd_pct": 1.39755298846117,
+      "ForgettingRateMean_pct": 3.2032032032032,
+      "ForgettingRateStd_pct": 2.53828274937057
+    },
+    {
+      "Stage": 3,
+      "AverageAccuracyMean_pct": 94.1408074741408,
+      "AverageAccuracyStd_pct": 0.369753625016894,
+      "ForgettingRateMean_pct": 1.56156156156156,
+      "ForgettingRateStd_pct": 1.07776248885958
+    },
+    {
+      "Stage": 4,
+      "AverageAccuracyMean_pct": 92.977977977978,
+      "AverageAccuracyStd_pct": 1.3456158639912,
+      "ForgettingRateMean_pct": 2.25558892225559,
+      "ForgettingRateStd_pct": 1.60309545503024
+    },
+    {
+      "Stage": 5,
+      "AverageAccuracyMean_pct": 93.5215215215215,
+      "AverageAccuracyStd_pct": 1.6129229489837,
+      "ForgettingRateMean_pct": 1.20620620620621,
+      "ForgettingRateStd_pct": 0.989106001920618
+    }
+  ],
+  "repeated_stage_mode_metrics": [
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 1,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 95.6,
+      "FAR_pct": 1.20240480961924,
+      "Accuracy_pct": 97.1971971971972,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 2,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 87.6,
+      "FAR_pct": 1.00200400801603,
+      "Accuracy_pct": 93.2932932932933,
+      "Forgetting_pct": 3.90390390390391
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 2,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 92.8,
+      "FAR_pct": 2.60521042084168,
+      "Accuracy_pct": 95.0950950950951,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 3,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 88.8,
+      "FAR_pct": 0.400801603206413,
+      "Accuracy_pct": 94.1941941941942,
+      "Forgetting_pct": 3.003003003003
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 3,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 93.8,
+      "FAR_pct": 2.60521042084168,
+      "Accuracy_pct": 95.5955955955956,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 3,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 89.6,
+      "FAR_pct": 1.80360721442886,
+      "Accuracy_pct": 93.8938938938939,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 4,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 81.2,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 90.1901901901902,
+      "Forgetting_pct": 7.007007007007
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 4,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 87.8,
+      "FAR_pct": 2.20440881763527,
+      "Accuracy_pct": 92.7927927927928,
+      "Forgetting_pct": 2.8028028028028
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 4,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 84.8,
+      "FAR_pct": 1.60320641282565,
+      "Accuracy_pct": 91.5915915915916,
+      "Forgetting_pct": 2.30230230230231
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 4,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 84,
+      "FAR_pct": 1.20240480961924,
+      "Accuracy_pct": 91.3913913913914,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 5,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 82.8,
+      "FAR_pct": 1.20240480961924,
+      "Accuracy_pct": 90.7907907907908,
+      "Forgetting_pct": 6.4064064064064
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 5,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 88.2,
+      "FAR_pct": 2.20440881763527,
+      "Accuracy_pct": 92.992992992993,
+      "Forgetting_pct": 2.6026026026026
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 5,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 85.4,
+      "FAR_pct": 1.20240480961924,
+      "Accuracy_pct": 92.0920920920921,
+      "Forgetting_pct": 1.80180180180182
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 5,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 85,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 91.7917917917918,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 1,
+      "Seed": 42,
+      "Stage": 5,
+      "EvaluatedMode": 5,
+      "ControlLimit": 1,
+      "FDR_pct": 78.6,
+      "FAR_pct": 2.00400801603206,
+      "Accuracy_pct": 88.2882882882883,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 1,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 88.2,
+      "FAR_pct": 0.400801603206413,
+      "Accuracy_pct": 93.8938938938939,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 2,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 86.6,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 92.992992992993,
+      "Forgetting_pct": 0.900900900900908
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 2,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 92.6,
+      "FAR_pct": 2.80561122244489,
+      "Accuracy_pct": 94.8948948948949,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 3,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 88.2,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 93.7937937937938,
+      "Forgetting_pct": 0.100100100100107
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 3,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 93,
+      "FAR_pct": 2.00400801603206,
+      "Accuracy_pct": 95.4954954954955,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 3,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 89,
+      "FAR_pct": 1.20240480961924,
+      "Accuracy_pct": 93.8938938938939,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 4,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 89.2,
+      "FAR_pct": 1.00200400801603,
+      "Accuracy_pct": 94.0940940940941,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 4,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 94.4,
+      "FAR_pct": 2.20440881763527,
+      "Accuracy_pct": 96.0960960960961,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 4,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 90,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 94.2942942942943,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 4,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 91.6,
+      "FAR_pct": 1.00200400801603,
+      "Accuracy_pct": 95.2952952952953,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 5,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 89.6,
+      "FAR_pct": 1.00200400801603,
+      "Accuracy_pct": 94.2942942942943,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 5,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 95,
+      "FAR_pct": 1.80360721442886,
+      "Accuracy_pct": 96.5965965965966,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 5,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 90.2,
+      "FAR_pct": 0.400801603206413,
+      "Accuracy_pct": 94.8948948948949,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 5,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 92.2,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 95.3953953953954,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 2,
+      "Seed": 43,
+      "Stage": 5,
+      "EvaluatedMode": 5,
+      "ControlLimit": 1,
+      "FDR_pct": 90,
+      "FAR_pct": 1.80360721442886,
+      "Accuracy_pct": 94.0940940940941,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 1,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 96.6,
+      "FAR_pct": 1.20240480961924,
+      "Accuracy_pct": 97.6976976976977,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 2,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 82,
+      "FAR_pct": 1.20240480961924,
+      "Accuracy_pct": 90.3903903903904,
+      "Forgetting_pct": 7.30730730730731
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 2,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 88.4,
+      "FAR_pct": 1.80360721442886,
+      "Accuracy_pct": 93.2932932932933,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 3,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 87.8,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 93.4934934934935,
+      "Forgetting_pct": 4.20420420420419
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 3,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 92,
+      "FAR_pct": 2.60521042084168,
+      "Accuracy_pct": 94.6946946946947,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 3,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 88,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 93.2932932932933,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 4,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 84.4,
+      "FAR_pct": 0.200400801603206,
+      "Accuracy_pct": 92.0920920920921,
+      "Forgetting_pct": 5.6056056056056
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 4,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 89.8,
+      "FAR_pct": 1.60320641282565,
+      "Accuracy_pct": 94.0940940940941,
+      "Forgetting_pct": 0.6006006006006
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 4,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 86.2,
+      "FAR_pct": 2.00400801603206,
+      "Accuracy_pct": 92.0920920920921,
+      "Forgetting_pct": 1.2012012012012
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 4,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 86.2,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 92.3923923923924,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 5,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 89.4,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 94.2942942942943,
+      "Forgetting_pct": 3.4034034034034
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 5,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 94.4,
+      "FAR_pct": 2.40480961923848,
+      "Accuracy_pct": 95.995995995996,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 5,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 90.8,
+      "FAR_pct": 1.00200400801603,
+      "Accuracy_pct": 94.8948948948949,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 5,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 92,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 95.5955955955956,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 3,
+      "Seed": 44,
+      "Stage": 5,
+      "EvaluatedMode": 5,
+      "ControlLimit": 1,
+      "FDR_pct": 91,
+      "FAR_pct": 2.00400801603206,
+      "Accuracy_pct": 94.4944944944945,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 1,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 94.2,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 96.7967967967968,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 2,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 91.2,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 94.8948948948949,
+      "Forgetting_pct": 1.90190190190189
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 2,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 95.2,
+      "FAR_pct": 2.20440881763527,
+      "Accuracy_pct": 96.4964964964965,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 3,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 86.8,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 92.992992992993,
+      "Forgetting_pct": 3.8038038038038
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 3,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 91.2,
+      "FAR_pct": 2.40480961923848,
+      "Accuracy_pct": 94.3943943943944,
+      "Forgetting_pct": 2.10210210210209
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 3,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 88.2,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 93.6936936936937,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 4,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 83,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 91.1911911911912,
+      "Forgetting_pct": 5.6056056056056
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 4,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 88.6,
+      "FAR_pct": 1.60320641282565,
+      "Accuracy_pct": 93.4934934934935,
+      "Forgetting_pct": 3.00300300300299
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 4,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 85.4,
+      "FAR_pct": 1.00200400801603,
+      "Accuracy_pct": 92.1921921921922,
+      "Forgetting_pct": 1.50150150150149
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 4,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 85,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 91.7917917917918,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 5,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 86.2,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 92.7927927927928,
+      "Forgetting_pct": 4.004004004004
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 5,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 91,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 94.7947947947948,
+      "Forgetting_pct": 1.70170170170169
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 5,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 87.8,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 93.5935935935936,
+      "Forgetting_pct": 0.100100100100093
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 5,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 88.2,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 93.7937937937938,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 4,
+      "Seed": 45,
+      "Stage": 5,
+      "EvaluatedMode": 5,
+      "ControlLimit": 1,
+      "FDR_pct": 83.4,
+      "FAR_pct": 2.00400801603206,
+      "Accuracy_pct": 90.6906906906907,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 1,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 91.8,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 95.5955955955956,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 2,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 87.8,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 93.5935935935936,
+      "Forgetting_pct": 2.002002002002
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 2,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 93.2,
+      "FAR_pct": 2.40480961923848,
+      "Accuracy_pct": 95.3953953953954,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 3,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 87.8,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 93.4934934934935,
+      "Forgetting_pct": 2.10210210210209
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 3,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 92.2,
+      "FAR_pct": 2.00400801603206,
+      "Accuracy_pct": 95.0950950950951,
+      "Forgetting_pct": 0.300300300300307
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 3,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 89,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 94.0940940940941,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 4,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 86.8,
+      "FAR_pct": 0.601202404809619,
+      "Accuracy_pct": 93.0930930930931,
+      "Forgetting_pct": 2.50250250250251
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 4,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 91.6,
+      "FAR_pct": 2.60521042084168,
+      "Accuracy_pct": 94.4944944944945,
+      "Forgetting_pct": 0.900900900900908
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 4,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 87.8,
+      "FAR_pct": 1.20240480961924,
+      "Accuracy_pct": 93.2932932932933,
+      "Forgetting_pct": 0.800800800800801
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 4,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 88.6,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 93.5935935935936,
+      "Forgetting_pct": null
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 5,
+      "EvaluatedMode": 1,
+      "ControlLimit": 1,
+      "FDR_pct": 86,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 92.5925925925926,
+      "Forgetting_pct": 3.003003003003
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 5,
+      "EvaluatedMode": 2,
+      "ControlLimit": 1,
+      "FDR_pct": 91.6,
+      "FAR_pct": 1.40280561122244,
+      "Accuracy_pct": 95.0950950950951,
+      "Forgetting_pct": 0.300300300300307
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 5,
+      "EvaluatedMode": 3,
+      "ControlLimit": 1,
+      "FDR_pct": 87.4,
+      "FAR_pct": 0.801603206412826,
+      "Accuracy_pct": 93.2932932932933,
+      "Forgetting_pct": 0.800800800800801
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 5,
+      "EvaluatedMode": 4,
+      "ControlLimit": 1,
+      "FDR_pct": 88.4,
+      "FAR_pct": 1.00200400801603,
+      "Accuracy_pct": 93.6936936936937,
+      "Forgetting_pct": 0
+    },
+    {
+      "Repeat": 5,
+      "Seed": 46,
+      "Stage": 5,
+      "EvaluatedMode": 5,
+      "ControlLimit": 1,
+      "FDR_pct": 84,
+      "FAR_pct": 1.60320641282565,
+      "Accuracy_pct": 91.1911911911912,
+      "Forgetting_pct": null
+    }
+  ],
+  "final_historical_backtest": [
+    {
+      "HistoricalMode": 1,
+      "FDRMean_pct": 86.8,
+      "FDRStd_pct": 2.81069386451104,
+      "FARMean_pct": 0.881763527054108,
+      "FARStd_pct": 0.228492069158144,
+      "AccuracyMean_pct": 92.952952952953,
+      "ForgettingMean_pct": 3.36336336336336
+    },
+    {
+      "HistoricalMode": 2,
+      "FDRMean_pct": 92.04,
+      "FDRStd_pct": 2.75463246187218,
+      "FARMean_pct": 1.8436873747495,
+      "FARStd_pct": 0.456984138316288,
+      "AccuracyMean_pct": 95.0950950950951,
+      "ForgettingMean_pct": 0.920920920920921
+    },
+    {
+      "HistoricalMode": 3,
+      "FDRMean_pct": 88.32,
+      "FDRStd_pct": 2.19818106624546,
+      "FARMean_pct": 0.801603206412826,
+      "FARStd_pct": 0.316861488994828,
+      "AccuracyMean_pct": 93.7537537537538,
+      "ForgettingMean_pct": 0.540540540540542
+    },
+    {
+      "HistoricalMode": 4,
+      "FDRMean_pct": 89.16,
+      "FDRStd_pct": 3.00466304267217,
+      "FARMean_pct": 1.04208416833667,
+      "FARStd_pct": 0.358487852104175,
+      "AccuracyMean_pct": 94.054054054054,
+      "ForgettingMean_pct": 0
+    }
+  ],
+  "mat_cache_note": "同名MAT文件保存完整指标和阶段模型历史；绘图与论文结果核查可直接查看本JSON文件。"
+}

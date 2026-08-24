@@ -1,0 +1,2 @@
+Method,FDR,FAR,Accuracy,N_normal,N_fault
+IRCDL,0.9964,0.002,0.9972,2500,2500

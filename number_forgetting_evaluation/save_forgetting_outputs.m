@@ -35,18 +35,43 @@ function save_forgetting_outputs(output_dir, file_prefix, result, ...
     % JSON仅保存便于核查的评估结果，不写入体积较大且不便阅读的
     % dictionary_histories与归一化数组；完整模型变量仍保存在MAT缓存中。
     json_result = struct();
-    json_result.description = [ ...
-        '五工况数值仿真数据的持续学习遗忘率评估结果。', ...
-        '每个阶段均使用当前字典重新计算截至该阶段全部正常训练数据', ...
-        '的残差，并采用99% KDE控制限回测已学习工况。'];
+    if isfield(result, 'evaluation_description')
+        json_result.description = result.evaluation_description;
+    else
+        json_result.description = [ ...
+            '五工况数值仿真数据的持续学习遗忘率评估结果。', ...
+            '每个阶段均使用当前字典重新计算截至该阶段全部正常训练数据', ...
+            '的残差，并采用99% KDE控制限回测已学习工况。'];
+    end
     json_result.method = result.method;
     json_result.number_of_modes = result.n_modes;
     json_result.number_of_repeats = result.n_repeats;
     json_result.random_seeds = result.seed_list;
-    json_result.evaluation_sparsity = result.sparsity;
+    if isfield(result, 'sparsity')
+        json_result.evaluation_sparsity = result.sparsity;
+    end
     json_result.control_limit_confidence = result.confidence_level;
     if isfield(result, 'algorithm_parameters')
         json_result.algorithm_parameters = result.algorithm_parameters;
+    end
+    if isfield(result, 'monitoring_statistic')
+        json_result.monitoring_statistic = result.monitoring_statistic;
+    end
+    if isfield(result, 'control_limit_details')
+        json_result.control_limit_details = result.control_limit_details;
+    end
+    if isfield(result, 'valid_sample_policy')
+        json_result.valid_sample_policy = result.valid_sample_policy;
+    end
+    if isfield(result, 'reproduction_note')
+        json_result.reproduction_note = result.reproduction_note;
+    end
+    if isfield(result, 'mode_identification_accuracy_mean')
+        json_result.mode_identification_accuracy_mean = ...
+            result.mode_identification_accuracy_mean;
+    end
+    if isfield(result, 'data_preprocessing')
+        json_result.data_preprocessing = result.data_preprocessing;
     end
     json_result.metric_definition = struct( ...
         'accuracy', '正常样本与故障样本的总体正确分类百分比', ...
@@ -57,9 +82,15 @@ function save_forgetting_outputs(output_dir, file_prefix, result, ...
     json_result.stage_summary = table2struct(summary_table);
     json_result.repeated_stage_mode_metrics = table2struct(detail_table);
     json_result.final_historical_backtest = table2struct(final_table);
-    json_result.mat_cache_note = [ ...
-        '同名MAT文件仅作为MATLAB绘图和字典历史复现缓存；', ...
-        '论文结果核查可直接查看本JSON文件。'];
+    if isfield(result, 'model_histories')
+        json_result.mat_cache_note = [ ...
+            '同名MAT文件保存完整指标和阶段模型历史；', ...
+            '绘图与论文结果核查可直接查看本JSON文件。'];
+    else
+        json_result.mat_cache_note = [ ...
+            '同名MAT文件仅作为MATLAB绘图和字典历史复现缓存；', ...
+            '论文结果核查可直接查看本JSON文件。'];
+    end
 
     json_text = jsonencode(json_result, 'PrettyPrint', true);
     json_path = fullfile(output_dir, ...
