@@ -31,8 +31,10 @@ function result = aenpsk_eips(X, options)
     end
     k = max(2, min(k, n_samples - 1));
 
-    [neighbor_indices, ~] = knnsearch(X.', X.', 'K', k + 1);
-    neighbor_indices = neighbor_indices(:, 2:end);
+    % Exclude each sample from its own neighbor set. This exact blockwise
+    % implementation avoids the Statistics and Machine Learning Toolbox.
+    [neighbor_indices, ~] = aenpsk_knnsearch( ...
+        X.', X.', k, (1:n_samples).');
     local_scores = zeros(1, n_samples);
 
     for sample = 1:n_samples

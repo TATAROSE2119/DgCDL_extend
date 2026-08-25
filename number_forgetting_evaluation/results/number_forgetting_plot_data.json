@@ -5,10 +5,10 @@
     "EaLDL",
     "GILDL",
     "DMCDL",
-    "DgCDL",
     "MNSDiPCA",
     "SLSSA",
-    "AE-NPSK (Joint)"
+    "AE-NPSK",
+    "DgCDL"
   ],
   "methods": [
     {
@@ -222,76 +222,6 @@
       ]
     },
     {
-      "name": "DgCDL",
-      "prefix": "dgcdl",
-      "average_accuracy_mean_pct": [
-        99.22,
-        99.41,
-        99.54,
-        98.69,
-        99.622
-      ],
-      "average_accuracy_std_pct": [
-        0.320936130717622,
-        0.25663029690371,
-        0.117266235287625,
-        0.1714805407984,
-        0.107331262919989
-      ],
-      "forgetting_rate_mean_pct": [
-        null,
-        0,
-        0.049999999999998,
-        0.03666666666667,
-        0.100000000000001
-      ],
-      "forgetting_rate_std_pct": [
-        null,
-        0.07293606605372,
-        0.140831891575844,
-        0.0750682379823,
-        0.136930639376292
-      ],
-      "final_historical_backtest": [
-        {
-          "HistoricalMode": 1,
-          "FDRMean_pct": 99.96,
-          "FDRStd_pct": 0.0894427190999929,
-          "FARMean_pct": 0.68,
-          "FARStd_pct": 0.178885438199983,
-          "AccuracyMean_pct": 99.64,
-          "ForgettingMean_pct": 0.0800000000000011
-        },
-        {
-          "HistoricalMode": 2,
-          "FDRMean_pct": 100,
-          "FDRStd_pct": 0,
-          "FARMean_pct": 1.2,
-          "FARStd_pct": 0.707106781186547,
-          "AccuracyMean_pct": 99.4,
-          "ForgettingMean_pct": 0.2
-        },
-        {
-          "HistoricalMode": 3,
-          "FDRMean_pct": 99.96,
-          "FDRStd_pct": 0.0894427190999929,
-          "FARMean_pct": 0.8,
-          "FARStd_pct": 0.374165738677394,
-          "AccuracyMean_pct": 99.58,
-          "ForgettingMean_pct": 0.1
-        },
-        {
-          "HistoricalMode": 4,
-          "FDRMean_pct": 100,
-          "FDRStd_pct": 0,
-          "FARMean_pct": 0.92,
-          "FARStd_pct": 0.363318042491699,
-          "AccuracyMean_pct": 99.54,
-          "ForgettingMean_pct": 0.0200000000000017
-        }
-      ]
-    },
-    {
       "name": "MNSDiPCA",
       "prefix": "mnsdipca",
       "average_accuracy_mean_pct": [
@@ -432,7 +362,7 @@
       ]
     },
     {
-      "name": "AE-NPSK (Joint)",
+      "name": "AE-NPSK",
       "prefix": "aenpsk",
       "average_accuracy_mean_pct": [
         51.86,
@@ -498,6 +428,76 @@
           "FARStd_pct": 0.1095445115010332,
           "AccuracyMean_pct": 74.240000000000009,
           "ForgettingMean_pct": 3.3
+        }
+      ]
+    },
+    {
+      "name": "DgCDL",
+      "prefix": "dgcdl",
+      "average_accuracy_mean_pct": [
+        99.22,
+        99.41,
+        99.54,
+        98.69,
+        99.622
+      ],
+      "average_accuracy_std_pct": [
+        0.320936130717622,
+        0.25663029690371,
+        0.117266235287625,
+        0.1714805407984,
+        0.107331262919989
+      ],
+      "forgetting_rate_mean_pct": [
+        null,
+        0,
+        0.049999999999998,
+        0.03666666666667,
+        0.100000000000001
+      ],
+      "forgetting_rate_std_pct": [
+        null,
+        0.07293606605372,
+        0.140831891575844,
+        0.0750682379823,
+        0.136930639376292
+      ],
+      "final_historical_backtest": [
+        {
+          "HistoricalMode": 1,
+          "FDRMean_pct": 99.96,
+          "FDRStd_pct": 0.0894427190999929,
+          "FARMean_pct": 0.68,
+          "FARStd_pct": 0.178885438199983,
+          "AccuracyMean_pct": 99.64,
+          "ForgettingMean_pct": 0.0800000000000011
+        },
+        {
+          "HistoricalMode": 2,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 1.2,
+          "FARStd_pct": 0.707106781186547,
+          "AccuracyMean_pct": 99.4,
+          "ForgettingMean_pct": 0.2
+        },
+        {
+          "HistoricalMode": 3,
+          "FDRMean_pct": 99.96,
+          "FDRStd_pct": 0.0894427190999929,
+          "FARMean_pct": 0.8,
+          "FARStd_pct": 0.374165738677394,
+          "AccuracyMean_pct": 99.58,
+          "ForgettingMean_pct": 0.1
+        },
+        {
+          "HistoricalMode": 4,
+          "FDRMean_pct": 100,
+          "FDRStd_pct": 0,
+          "FARMean_pct": 0.92,
+          "FARStd_pct": 0.363318042491699,
+          "AccuracyMean_pct": 99.54,
+          "ForgettingMean_pct": 0.0200000000000017
         }
       ]
     }

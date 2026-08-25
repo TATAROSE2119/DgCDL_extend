@@ -23,7 +23,8 @@ function model = aenpsk_fit(X, user_options, eips_result)
     n_centers = size(centers, 2);
 
     initial_width_squared = initialize_widths(X, centers, ...
-        eips_result.n_neighbors, options.min_width_squared);
+        eips_result.selected_indices, eips_result.n_neighbors, ...
+        options.min_width_squared);
     rho = inverse_softplus(initial_width_squared - ...
         options.min_width_squared);
     % 论文采用神经网络随机初始化并重复十次。这里使用Xavier均匀初始化
@@ -110,10 +111,11 @@ function model = aenpsk_fit(X, user_options, eips_result)
     model.n_centers = n_centers;
 end
 
-function initial_q = initialize_widths(X, centers, k, minimum_q)
-    query_k = min(k + 1, size(X, 2));
-    [~, distances] = knnsearch(X.', centers.', 'K', query_k);
-    positive_distances = distances(:, 2:end);
+function initial_q = initialize_widths( ...
+        X, centers, center_indices, k, minimum_q)
+    query_k = min(k, size(X, 2) - 1);
+    [~, positive_distances] = aenpsk_knnsearch( ...
+        X.', centers.', query_k, center_indices(:));
     initial_q = median(positive_distances .^ 2, 2);
     fallback = median(initial_q(isfinite(initial_q) & initial_q > 0));
     if isempty(fallback) || ~isfinite(fallback)
